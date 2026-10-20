@@ -872,25 +872,25 @@
       <span class="talk-where"><a href="https://www.immersivecomputinglab.org/">Immersive Computing Lab</a>, NYU, hosted by <a href="https://qisun.me/">Qi Sun</a></span>
     </td>
   </tr>
-  <tr data-date="2026-11">
+  <tr data-date="2026-11-05">
     <td class="talk-date">Nov 2026</td>
     <td>
       <span class="talk-title">Efficient Diffusion across Frequency and Time</span><br>
-      <span class="talk-where"><a href="https://research.adobe.com/">Adobe Research</a>, hosted by <a href="https://richzhang.github.io/">Richard Zhang</a> and <a href="https://krsingh.cs.ucdavis.edu/">Krishna Kumar Singh</a></span>
+      <span class="talk-where">GenTech Seminar, <a href="https://research.adobe.com/">Adobe Research</a>, hosted by <a href="https://richzhang.github.io/">Richard Zhang</a> and <a href="https://krsingh.cs.ucdavis.edu/">Krishna Kumar Singh</a></span>
     </td>
   </tr>
-  <tr data-date="2026-10">
-    <td class="talk-date">Oct 2026</td>
-    <td>
-      <span class="talk-title">Efficient Diffusion across Frequency and Time</span><br>
-      <span class="talk-where"><a href="https://veeda.ai/">Veeda AI</a>, hosted by <a href="https://zgojcic.github.io/">Zan Gojcic</a></span>
-    </td>
-  </tr>
-  <tr data-date="2026-10">
+  <tr data-date="2026-10-29">
     <td class="talk-date">Oct 2026</td>
     <td>
       <span class="talk-title">Efficient Diffusion across Frequency and Time</span><br>
       <span class="talk-where"><a href="https://gradientspaces.stanford.edu/">Gradient Spaces Group</a>, Stanford, hosted by <a href="https://sayands.github.io/">Sayan Deb Sarkar</a></span>
+    </td>
+  </tr>
+  <tr data-date="2026-10-20">
+    <td class="talk-date">Oct 2026</td>
+    <td>
+      <span class="talk-title">Efficient Diffusion across Frequency and Time</span><br>
+      <span class="talk-where"><a href="https://veeda.ai/">Veeda AI</a>, hosted by <a href="https://zgojcic.github.io/">Zan Gojcic</a></span>
     </td>
   </tr>
   <tr data-date="2026-05">
@@ -916,12 +916,13 @@
   </tr>
 </tbody></table>
 <script>
-  // "Upcoming" badge until the talk date passes (end of the month when only YYYY-MM is given)
+  // "Upcoming" badge before the talk day (the badge is gone on the day of the talk;
+  // with only YYYY-MM it stays until that month ends)
   (function () {
     var now = new Date();
     document.querySelectorAll('.talks tr[data-date]').forEach(function (row) {
       var p = row.getAttribute('data-date').split('-').map(Number);
-      var end = p[2] ? new Date(p[0], p[1] - 1, p[2] + 1) : new Date(p[0], p[1], 1);
+      var end = p[2] ? new Date(p[0], p[1] - 1, p[2]) : new Date(p[0], p[1], 1);
       if (now < end) {
         var b = document.createElement('span');
         b.className = 'talk-upcoming';

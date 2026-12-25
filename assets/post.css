@@ -1,84 +1,267 @@
-/* Blog posts and project write-ups (blog/*, projects/*). Loaded after stylesheet.css. */
+/* Unified blog & project post stylesheet (bchao1.github.io).
+ * Warm editorial serif body + clean Helvetica/Inter sans headings, captions, and tables.
+ * Designed to pair with transparent 900px-wide SVGs built in the blog-figures style.
+ */
 
-.post {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 32px 16px 64px;
-  color: #222;
+:root {
+  --bg: #FCFBF9;
+  --ink: #1E242B;
+  --muted: #5A6470;
+  --border: #E6E2DA;
+  --accent: #2F5D9B;
+  --accent-soft: #E3EAF4;
+  --code-bg: #F3EFE8;
+  --sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+  --serif: "Newsreader", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 
-.post p,
-.post li,
-.post a,
-.post td,
-.post th,
-.post strong {
-  font-size: 16px;
-  line-height: 1.65;
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18.5px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+main.post {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 22px 96px;
+}
+
+.post-back {
+  margin: 0 0 32px;
+  font-family: var(--sans);
+  font-size: 13.5px;
 }
 
 .post-back a {
-  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.post-back a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post h1,
+.post h2,
+.post h3,
+.post h4 {
+  font-family: var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.22;
 }
 
 .post h1 {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
-  font-weight: normal;
-  font-size: 32px;
-  line-height: 1.25;
-  margin: 28px 0 4px;
+  font-size: clamp(30px, 4.5vw, 38px);
+  font-weight: 700;
+  margin: 0 0 10px;
 }
 
-/* the italic line right after the title is the date */
+.post-subtitle {
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.post-byline {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-byline .byline-sep {
+  margin: 0 6px;
+  color: #B4AEA3;
+}
+
+/* Fallback if a post uses an italic line right after h1 instead of YAML frontmatter */
 .post h1 + p em:only-child {
-  color: #666;
-  font-size: 14px;
+  font-family: var(--sans);
+  font-style: normal;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 .post h2 {
-  font-size: 22px;
-  margin: 40px 0 8px;
+  font-size: 24px;
+  font-weight: 650;
+  margin: 48px 0 14px;
 }
 
 .post h3 {
-  font-family: 'Lato', Verdana, Helvetica, sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  margin: 28px 0 6px;
+  font-size: 18.5px;
+  font-weight: 650;
+  margin: 30px 0 10px;
 }
 
-.post figure {
-  margin: 28px 0;
+.post h4 {
+  font-size: 13.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 24px 0 8px;
+}
+
+.post p {
+  margin: 0 0 20px;
+}
+
+.post a {
+  color: var(--accent);
+  text-decoration-thickness: 1.25px;
+  text-underline-offset: 2.5px;
+}
+
+.post a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.post a.figref {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+}
+
+.post a.figref:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.post ul,
+.post ol {
+  margin: 0 0 22px;
+  padding-left: 24px;
+}
+
+.post li {
+  margin-bottom: 8px;
+}
+
+.post hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 40px 0;
+}
+
+.post blockquote {
+  margin: 26px 0;
+  padding: 12px 20px;
+  border-left: 3px solid var(--accent);
+  background: #F4F6F9;
+  font-style: italic;
+}
+
+.post blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.post code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.post pre {
+  background: var(--code-bg);
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 0 0 24px;
+}
+
+.post pre code {
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Figures: transparent, wide (900px on desktop), zero card styling */
+.post figure,
+.post figure.wide-fig {
+  margin: 32px -90px;
+  text-align: center;
+  scroll-margin-top: 24px;
 }
 
 .post figure img,
 .post figure video {
   display: block;
   width: 100%;
+  max-width: 900px;
   height: auto;
+  margin: 0 auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
 }
 
 .post figcaption,
 .post .fig-row-caption {
-  margin-top: 8px;
-  color: #666;
-  font-size: 14px;
-  line-height: 1.5;
+  max-width: 720px;
+  margin: 12px auto 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: left;
+}
+
+.post figcaption strong,
+.post figcaption b {
+  color: var(--ink);
 }
 
 .post figcaption a,
 .post .fig-row-caption a {
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
+.post figure:target figcaption {
+  animation: figflash 1.8s ease-out;
+}
+
+@keyframes figflash {
+  from { background: var(--accent-soft); }
+  to { background: transparent; }
+}
+
+/* Side-by-side rows */
 .post .fig-row-wrap {
-  margin: 28px 0;
+  margin: 32px -90px;
 }
 
 .post .fig-row {
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .post .fig-row figure {
@@ -90,7 +273,96 @@
   margin-bottom: 0;
 }
 
-@media (max-width: 480px) {
+/* Interactive embeds */
+.post .interactive-frame {
+  margin: 28px -90px;
+}
+
+.post .interactive-frame iframe {
+  width: 100%;
+  max-width: 900px;
+  height: 440px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Tables */
+.post .table-wrap {
+  margin: 24px -40px;
+  overflow-x: auto;
+}
+
+.post table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+}
+
+.post th,
+.post td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post th {
+  font-weight: 600;
+  color: var(--ink);
+  background: #F5F2EC;
+  border-bottom: 1.5px solid #D5CEC2;
+}
+
+.post tbody tr:hover {
+  background: #FAF8F4;
+}
+
+/* Collapsible sections (e.g. full data tables) */
+.post details {
+  margin: 18px 0 24px;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.post summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding: 6px 0;
+  width: fit-content;
+}
+
+.post summary:hover {
+  color: var(--ink);
+}
+
+.post .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 22px 0;
+}
+
+@media (max-width: 960px) {
+  .post figure,
+  .post figure.wide-fig,
+  .post .fig-row-wrap,
+  .post .interactive-frame {
+    margin: 28px 0;
+  }
+  .post .table-wrap {
+    margin: 20px 0;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 17px;
+  }
   .post .fig-row {
     flex-direction: column;
   }
@@ -98,56 +370,4 @@
     flex: 1 1 auto !important;
     width: 100%;
   }
-}
-
-.post blockquote {
-  margin: 20px 0;
-  padding: 2px 16px;
-  border-left: 3px solid #ddd;
-  color: #555;
-}
-
-.post code {
-  font-family: Menlo, Consolas, monospace;
-  font-size: 0.88em;
-  background: #f4f4f4;
-  padding: 1px 4px;
-  border-radius: 3px;
-}
-
-.post pre {
-  background: #f6f6f6;
-  padding: 12px 14px;
-  overflow-x: auto;
-  border-radius: 4px;
-}
-
-.post pre code {
-  background: none;
-  padding: 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.post hr {
-  border: 0;
-  border-top: 1px solid #e5e5e5;
-  margin: 36px 0;
-}
-
-.post table {
-  border-collapse: collapse;
-  margin: 20px 0;
-}
-
-.post th,
-.post td {
-  border-bottom: 1px solid #e5e5e5;
-  padding: 6px 12px;
-  text-align: left;
-}
-
-.post .katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
 }

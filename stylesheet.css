@@ -290,3 +290,24 @@ span.highlight {
   font-weight: 700;
   color: #1772d0;
 }
+
+/* Homepage links: two rows with the same left and right edges */
+.profile-links {
+  max-width: 290px;
+  margin: 18px auto;
+}
+
+.profile-links div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  line-height: 25px;
+}
+
+.profile-links a {
+  white-space: nowrap;
+}
+
+.profile-links span {
+  color: #999;
+}

@@ -3,7 +3,7 @@
 
 Usage:
     sync-posts                  # sync all registered posts
-    sync-posts painted-babies   # sync a single post by slug
+    sync-posts how-much-should-an-llm-draw   # sync a single post by slug
     sync-posts --check          # check whether any post is out of sync (non-zero if stale)
 """
 from __future__ import annotations
@@ -23,13 +23,6 @@ POSTS = [
         "src_md": Path("/home/bchao/visual_coding/blog/posts/01-how-much-should-an-llm-draw.md"),
         "src_assets": Path("/home/bchao/visual_coding/blog/assets"),
         "asset_prefix": "../assets/",
-        "author": "Brian Chao",
-    },
-    {
-        "slug": "painted-babies",
-        "src_md": Path("/home/bchao/memes-and-art/projects/02-painted-babies.md"),
-        "src_assets": Path("/home/bchao/memes-and-art/babies/figures"),
-        "asset_prefix": "../babies/figures/",
         "author": "Brian Chao",
     },
 ]

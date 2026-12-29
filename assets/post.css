@@ -57,6 +57,157 @@ main.post {
   text-underline-offset: 3px;
 }
 
+.post-topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 36px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+}
+
+.post-topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.post-topbar a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Standalone blog index (/blog/) */
+main.blog-index {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 52px 22px 96px;
+}
+
+.blog-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.blog-title {
+  font-family: var(--sans);
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+
+.owner-link {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.owner-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.post-entry {
+  padding-bottom: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.post-entry-title {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.post-entry-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.post-entry-title a:hover {
+  color: var(--accent);
+}
+
+.post-entry-date {
+  display: block;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.post-entry-excerpt {
+  margin: 0 0 20px;
+  color: var(--ink);
+  font-size: 17.5px;
+  line-height: 1.65;
+}
+
+.post-entry-figure {
+  display: block;
+  margin: 0;
+}
+
+.post-entry-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.blog-footer {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.blog-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.blog-footer a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .post h1,
 .post h2,
 .post h3,

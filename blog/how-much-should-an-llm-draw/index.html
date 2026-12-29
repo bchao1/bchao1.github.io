@@ -1,12 +1,54 @@
 <!DOCTYPE HTML>
-<!-- Unified blog post shell. Copy blog/_template/ to start a new post and edit only post.md. -->
+<!-- Generated from post.md by blog/sync.py. Edit post.md and run `python3 blog/sync.py --rebuild-html`. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How Much Should an LLM Draw? — Brian Chao</title>
     <meta name="author" content="Brian Chao">
-    <title>Brian Chao</title>
+    <meta name="description" content="Visual code and diffusion as two ends of a continuous rate–distortion channel">
+    <link rel="canonical" href="https://bchao1.github.io/blog/how-much-should-an-llm-draw/">
+    <link rel="alternate" type="application/rss+xml" title="Blog &mdash; Brian Chao" href="https://bchao1.github.io/blog/feed.xml">
     <link rel="shortcut icon" href="../../images/favicon/favicon.ico" type="image/x-icon">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Brian Chao's Blog">
+    <meta property="og:title" content="How Much Should an LLM Draw?">
+    <meta property="og:description" content="Visual code and diffusion as two ends of a continuous rate–distortion channel">
+    <meta property="og:url" content="https://bchao1.github.io/blog/how-much-should-an-llm-draw/">
+    <meta property="article:published_time" content="2026-12-23">
+    <meta property="article:author" content="Brian Chao">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:creator" content="@BrianCChao">
+    <meta name="twitter:title" content="How Much Should an LLM Draw?">
+    <meta name="twitter:description" content="Visual code and diffusion as two ends of a continuous rate–distortion channel">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "How Much Should an LLM Draw?",
+        "description": "Visual code and diffusion as two ends of a continuous rate–distortion channel",
+        "url": "https://bchao1.github.io/blog/how-much-should-an-llm-draw/",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://bchao1.github.io/blog/how-much-should-an-llm-draw/"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Brian Chao",
+          "url": "https://bchao1.github.io/"
+        },
+        "isPartOf": {
+          "@type": "Blog",
+          "name": "Blog",
+          "url": "https://bchao1.github.io/blog/"
+        },
+        "datePublished": "2026-12-23"
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -16,8 +58,117 @@
 
   <body>
     <main class="post">
-      <nav class="post-back"><a href="../../projects.html">&larr; Blog and Personal Projects</a></nav>
-      <article id="post"></article>
+      <nav class="post-topbar" aria-label="Blog navigation">
+        <a href="../">&larr; Blog</a>
+        <a href="../../">Brian Chao&rsquo;s website &rarr;</a>
+      </nav>
+      <article id="post">
+        <h1>How Much Should an LLM Draw?</h1>
+        <p class="post-subtitle">Visual code and diffusion as two ends of a continuous rate–distortion channel</p>
+        <p class="post-byline">Brian Chao<span class="byline-sep">&middot;</span><time datetime="2026-12-23">December 23, 2026</time></p>
+        <p>There's a lot of debate recently on whether LLM code-based generation and tool-calling will become the ultimate form of image and video generation (<a href="https://x.com/BenMildenhall/status/2136197002346263020?wN=_wsFnMVH0odTs_7TozA&amp;s=20">Mildenhall</a>, <a href="https://x.com/hanwenjiang1/status/2134130457793167362?Dk=29YkL-qvB7uI-xVINhE&amp;s=20">Jiang</a>, <a href="https://x.com/LiangZheng_06/status/2136013771500130406?Yg=CJJhjtwQlfVYJPUcskg&amp;s=20">Zheng</a>), especially with the impressive Blender demos from frontier models. The pelican-riding-a-bicycle renderings are also getting better and better. Earlier this year we started with janky SVG pelicans, and now we have coding models writing Blender or Unreal Engine scripts to render photorealistic feathers with synced audio and a plot (<a href="https://x.com/alexalbert__/status/2135100921264971953">Claude Opus 5.6 short film</a>). At this point, we already know LLMs are fully capable of tool calls and generating realistic videos. The issue is <strong>cost</strong>: generating a 1-minute video this way is still <strong>orders of magnitude more expensive</strong> than diffusion (<a href="https://x.com/BenMildenhall/status/2136197002346263020?wN=_wsFnMVH0odTs_7TozA&amp;s=20">Mildenhall</a>), though proponents argue that costs will drop drastically.</p>
+        <p>Now look at the other side of the spectrum, when we're trying to nail bar chart proportions, scatter plots, and text rendering. Diffusion often garbles small text and messes up numerical proportions, while code-based generation nails them to the pixel. With diffusion alone, you're likely to get a plausible-looking graph whose proportions are completely off.</p>
+        <p>Most of the debate now frames this as a binary choice, and even worse, a race: LLMs vs. diffusion, neural vs. symbolic, which paradigm will prevail? I think this misses the bigger and more interesting picture. LLMs and diffusion are <strong>two complementary mechanisms</strong> that handle different kinds of visual signals, and there is a clean bridge between them grounded in classical rate-distortion theory.</p>
+        <p>It's never about <em>whether</em> an LLM should draw, but instead <strong>how much</strong> it should draw. How much of an image's structure should be determined by a rule-based program before handing it off to diffusion to fill in the details?</p>
+        <p>In this blog post, I will motivate the LLM vs. diffusion question through classical rate-distortion theory. I then argue that the interface between them should be determined by splitting visual signals along <em>signal entropy</em> and <em>procedurality</em> rather than spatial frequencies. Finally, an empirical study on <code>Pictor-27B</code> (<a href="https://arxiv.org/abs/2612.02434">Wang et al., 2026</a>) and <code>Qwen-Image-2.1</code> (<a href="https://arxiv.org/abs/2612.18943">Yin et al., 2026</a>) validates our rate-distortion framing.</p>
+        <h2>Two kinds of visual information</h2>
+        <p>Most images we care about consist of two types of visual signal: <em>rule-based, low-entropy structure</em>, and <em>stochastic, high-entropy phenomena</em>.</p>
+        <ol>
+          <li><strong>Rule-governed, low-entropy structure</strong>: layout, text, counts, alignment, charts. LLMs excel here because these rules are tiny in program space and can be defined in a few lines of code.</li>
+          <li><strong>Stochastic physical phenomena</strong>: lighting, caustics, skin, hair, texture. Diffusion models have internalized this stochasticity into their weights and can yield stunning results in seconds.</li>
+        </ol>
+        <p>Figure 2 shows this clear split: diffusion fails to obey strict numerical proportions in bar charts while code nails them exactly (left). For optical caustics, 2D code collapses into flat cartoonish streaks while diffusion produces convincing renderings (right). Of course, an LLM <em>can</em> also model caustics with enough code and tool calls, but at what cost? Note too that when an LLM calls a diffusion model as a tool, that isn't pure LLM generation; <strong>we still need diffusion at the end</strong>, which is exactly what this handoff means. For images that contain both kinds of signals, such as product photography or ads, <strong>either paradigm alone is suboptimal</strong>.</p>
+        <p>This is not new to artists and centuries of visual art (<a href="https://x.com/michaelspalter/status/2137211649845338254?Yg=3DajFNf9df7_F44aRLo&amp;s=20">Michael Spalter</a>). <strong>Mondrian's</strong> paintings consist of strict rectangles and color blocks that can be replicated with 251 bytes of SVG. On the other extreme, <strong>Monet's</strong> impressionism is defined by stochastic texture, lighting, haze, and atmosphere, which would take heavy RL for an LLM to approximate, while diffusion models handle it naturally. In the middle lies <strong>Hokusai</strong>: in <em>Hokusai's Method</em>, the artist starts with compass circles and geometric primitives to establish structure, then gradually fills in the textures. Computer science has kept rediscovering this same split. Classic compound-image codecs like <a href="https://doi.org/10.1117/1.482609">DjVu</a> separated sharp foreground text and line art from continuous-tone wavelet backgrounds. More recently, <a href="https://arxiv.org/abs/2305.13655">LLM-grounded Diffusion</a> used an LLM to plan spatial layouts before handing off to a frozen diffusion model, <a href="https://arxiv.org/abs/2612.17346">Code as Pixels</a> flipped the order to run Python edits mid-trajectory inside diffusion, and <a href="https://genintel.github.io/scratchpad/">Editing Images by Thinking on a Scratchpad</a> paired Blender 3D primitive programs with a LoRA-adapted diffusion renderer.</p>
+        <p>Most real images sit in this middle ground, where the split between LLMs and diffusion is least obvious. Instead of treating image generation as a binary choice between them, it makes more sense to frame it as a <strong>continuous rate-distortion allocation problem</strong>:</p>
+        <blockquote><p>Given a fixed compute budget, how much should we allocate to an LLM to determine the structure, and how much should we leave to diffusion to fill in the rest for the highest fidelity?</p></blockquote>
+        <h2>A rate–distortion lens</h2>
+        <p>To formalize that question, we can borrow from <strong>rate–distortion theory</strong>, which studies one trade-off: spend more <em>rate</em> (budget) to describe a signal, and <em>distortion</em> drops. The interesting part is where to spend that budget.</p>
+        <p>Let $x$ be the target image. We describe it in two parts:</p>
+        <ul>
+          <li><strong>Visual code $c$:</strong> the program that the LLM writes.</li>
+          <li><strong>Residual $r$:</strong> everything the code leaves out, such as lighting and texture, which diffusion supplies.</li>
+        </ul>
+        <p>A <strong>generator</strong> $G$ turns the two parts into an image, $\hat{x} = G(c, r)$ (in our case, rendering the code and running diffusion guided by that render). The <strong>distortion</strong> $D(x, \hat{x}) \in [0, 1]$ measures how far $\hat{x}$ lands from $x$. Figure 4 plots the flip side, <strong>fidelity</strong> $1 - D$, where higher is better.</p>
+        <p>In classical compression, rate is measured in bits (such as <code>gzip</code> size or diffusion coding rates, as in <a href="https://arxiv.org/abs/2206.08889">DiffC</a>, <a href="https://arxiv.org/abs/2307.01944">Text + Sketch</a>, and <a href="https://arxiv.org/abs/2310.10325">PerCo</a>). In practice, we care about <strong>compute</strong>: let $C_{\text{code}}(c)$ be the compute the LLM spends writing code, and $C_{\text{diff}}(r)$ the compute diffusion spends adding the residual, measured in FLOPs or runtime. Under a fixed total budget $B$, with $C_{\text{code}}(c) + C_{\text{diff}}(r) \le B$, we define the <strong>code share</strong> $\alpha$ as the fraction of compute spent on code:</p>
+        <p>At $\alpha = 0$ all budget goes to diffusion; at $\alpha = 1$ all budget goes to visual code. The best code share, $\alpha^*$, achieves the lowest distortion at a given budget.</p>
+        <p>Whenever a signal mixes both regimes, the best split lies inside the range, $0 &lt; \alpha^* &lt; 1$ (Figure 4). It sits where one more unit of budget lowers distortion by the same amount, whether it goes to code or to diffusion:</p>
+        <p>The left side is how much the distortion $D$ drops for one more unit of compute on code. The right side is the same for diffusion. If one side were larger, you would move budget there.</p>
+        <p>On a Mondrian-like procedural image, a tiny amount of code reduces distortion immediately while diffusion struggles with sharp rules, pulling $\alpha^<em>$ toward $1$. On a Monet-like photograph, code barely affects fidelity while diffusion excels, pulling $\alpha^</em>$ toward $0$. On a Hokusai-like mixed image, the first chunk of code captures the cheap, low-entropy structure before hitting <strong>diminishing returns</strong>, and the rest of the budget goes to diffusion to supply lighting and texture.</p>
+        <h2>Spatial frequency is the wrong axis</h2>
+        <p>Let's take a look back at the horizontal axis of Figure 4b: <strong>procedurality $\Pi(x)$</strong>. What actually <em>is</em> that axis, and how does it tell us to design a real system?</p>
+        <p>If you spent a lot of time thinking about diffusion models like me, there is a very tempting shortcut here. <strong>Diffusion is spectral autoregression</strong> (<a href="https://sander.ai/2024/09/02/spectral-autoregression.html">Dieleman, 2024</a>): isotropic Gaussian noise destroys high spatial frequencies first and low spatial frequencies last, so reverse sampling paints coarse layout first and fine detail last. Put that together with visual code and you might guess:</p>
+        <blockquote><p><em>"Easy! Code draws the low spatial frequencies (coarse layout and big shapes), and diffusion paints the high spatial frequencies (fine detail)."</em></p></blockquote>
+        <p>However, if you test that intuition with Figure 5, it immediately falls apart. <strong>Text</strong> is made of razor-sharp, high-spatial-frequency strokes. Thin chart gridlines and axis ticks live at the exact same high spatial frequencies as <strong>caustics, strands of hair, and foliage</strong>. Diffusion renders <em>all</em> of them last, but code is only good at the text, gridlines, and ticks.</p>
+        <p>The real separating axis isn't spatial frequency, it is <strong>signal entropy</strong>. That is, how compressible a region is under a symbolic grammar versus a continuous natural-image prior. That distinction directly shapes how we measure procedurality in practice:</p>
+        <h3>Measuring procedurality $\Pi(x)$ from signal entropy</h3>
+        <p>Because spatial frequency alone confuses typography with foliage, we do <em>not</em> measure procedurality with the Fourier transform or other spectral filters. Instead, as illustrated in Figure 6, we compute a deterministic <strong>procedurality score $\Pi(x) \in [0, 1]$</strong> directly from an image by combining five entropy and compressibility cues:</p>
+        <ul>
+          <li><strong>Empirical vector compressibility</strong> (how well a fast pure-vector pass fits $x$);</li>
+          <li><strong>Flat-region fraction</strong> (share of pixels in low-gradient constant-color regions);</li>
+          <li><strong>16-color palette quantization MSE</strong> (near zero for flat graphics and type, large for continuous lighting and skin);</li>
+          <li><strong>High-frequency texture entropy</strong> (orientation entropy of local gradients: spiky at $0^\circ/90^\circ$ for charts and type, broadband for water and foliage);</li>
+          <li><strong>OCR text area fraction</strong> (detected by deterministic RapidOCR).</li>
+        </ul>
+        <p>Notice how those five cues directly realize the four quadrants in Figure 5: text has high spatial frequency with <em>low</em> palette error, <em>low</em> orientation entropy, and <em>high</em> OCR density; water and foliage have high spatial frequency with <em>high</em> texture entropy and <em>high</em> palette error. Together, they provide a concrete, entropy-grounded measure of where any visual signal sits along the procedural-to-photoreal axis.</p>
+        <h2>Testing it on real LLM + diffusion</h2>
+        <p>Figure 4 is a toy rate–distortion model. To test it on real models, we built a benchmark of 100 text-to-image prompts spanning the full spectrum of procedurality (from macro photographs and portraits, through mixed scenes that pair photorealistic materials with exact counts, grids, and proportional charts, to pure charts, dashboards, calendars, and geometric layouts) and ran them on <code>Pictor-27B</code> and <code>Qwen-Image-2.1</code>. For each prompt, the LLM writes no code, a short sketch, or a full program (with or without extra thinking tokens, which count toward the code budget). We pair each code draft with a sweep of diffusion step counts and run the whole study across multiple seeds. In the hybrid runs, we pass the rendered code into <code>Qwen-Image-2.1</code> as <strong>reference-image tokens</strong> (the same way image-editing models read an input picture), rather than adding Gaussian noise to the render, since Gaussian noise blurs sharp text along with flat shading.</p>
+        <p>To make this comparison fair, we track compute in both <strong>batched GPU time</strong> (accounting for slower token generation on longer programs and thinking traces) and hardware-free <strong>active FLOPs</strong>, giving diffusion whatever budget remains after the code finishes. For evaluation, a blind vision-language judge scores prompt-specific facts (counts, labels, bar proportions, layout) alongside visual quality, reporting both a <strong>smooth fidelity score</strong> and a strict <strong>exact pass rate</strong> (every check passed at once), while avoiding learned aesthetic scorers or flat document OCR that bias toward one paradigm.</p>
+        <p>Figure 7 reproduces the three-regime structure predicted by Figure 4a:</p>
+        <ul>
+          <li><strong>Photoreal prompts peak at pure diffusion.</strong> Pure diffusion produces the best lighting, texture, and perspective; adding a 2D code draft only flattens the scene.</li>
+          <li><strong>Mixed prompts peak in the middle.</strong> When a scene pairs photorealistic materials with exact counts, grids, or charts, spending roughly a third of the budget on a compact structural sketch and the rest on diffusion beats both extremes. Giving code too much budget starves diffusion of the steps needed to make the draft look real.</li>
+          <li><strong>Procedural prompts peak at code-heavy or pure-code allocations.</strong> On charts, dashboards, and calendars, diffusion scrambles labels and numbers. Code-heavy allocations lead under GPU time, and pure code wins outright in hardware-free <strong>active FLOPs</strong> (Figure 7c), where token generation isn't bottlenecked by memory bandwidth.</li>
+        </ul>
+        <p><strong>Where does the middle peak vanish?</strong> Across a broader sweep of everyday prompts, we found an <strong>honest boundary</strong>: on natural photos with only a short sign or a few display words, <code>Qwen-Image-2.1</code> already gets both the text and the photo right on its own. A hybrid sweet spot only appears when a prompt genuinely combines <em>both</em> hard symbolic constraints (counts, proportions, dense labels) and physical realism.</p>
+        <p>Figure 8 recovers the empirical twin of Figure 4b: photographs stay at pure diffusion across all budgets, tight-budget procedural graphics want pure code, and the Hokusai hybrid band sits in between, rising as total budget grows. Figure 8b shows this ordering holds whether we price compute in <strong>GPU-seconds or raw FLOPs</strong>.</p>
+        <p>Figure 9 shows this in pixels: diffusion scrambles the calendar dates, pure code turns the cabin into flat clip art, and only the hybrid gets both halves of the weather card right, while on the portrait, <strong>the sketch's stiff hair strokes leak into the photo</strong>.</p>
+        <p>Three takeaways stand out from the study:</p>
+        <ul>
+          <li><strong>Extreme prompts belong to pure paradigms.</strong> Pure diffusion wins on photoreal scenes, and code dominates on charts, dashboards, and layouts.</li>
+          <li><strong>The hybrid sweet spot is real, but narrow.</strong> A compact code sketch plus diffusion beats both extremes only when a scene genuinely demands both symbolic precision and physical realism.</li>
+          <li><strong>Hardware bottlenecks shift the split.</strong> Pure code wins outright in raw FLOPs on procedural prompts, whereas memory-bound token generation pushes the practical GPU-time optimum slightly toward hybrid polish, suggesting faster decoding would shift the balance even further toward code.</li>
+        </ul>
+        <h2>What is next?</h2>
+        <p>Figures 7–8 confirm that the rate–distortion framing in Figure 4 predicts the empirical results: photorealistic scenes prefer diffusion, procedural content prefers pure code, and mixed content lands in the middle (a code draft followed by a diffusion render). This is a simplified analysis (defining mixed content by combining two signal types blurs real-world boundaries), but it already demonstrates a non-binary split between LLMs and diffusion. The failure cases also highlight the limits of the current setup.</p>
+        <p><strong>The ceiling of a poor interface.</strong> With a limited code budget, pure SVG is a clumsy interface to pass into diffusion (see the stiff strands of hair in Figure 9's hybrid portrait). The diffusion model was also never trained to condition on a rough code sketch; it simply <strong>traces whatever contours the LLM gives it</strong>, filling in blocks with photorealistic textures and inevitably inheriting any weird proportions from the SVG. Either the diffusion model needs to be trained to respect rough outlines rather than trace them verbatim, or the LLM needs to be fine-tuned so its renders give diffusion accurate proportions, like a ControlNet-style conditioning signal. Both paths call for <strong>co-designing the LLM and diffusion interface end-to-end</strong>.</p>
+        <p>I see three promising directions moving forward:</p>
+        <ol>
+          <li><strong>A better visual language + trained interface.</strong> Recent demos and papers have begun exploring richer intermediate representations, such as scripting 3D engines like Blender Python and training diffusion models to condition on those intermediate renders (<a href="https://genintel.github.io/scratchpad/">Editing Images by Thinking on a Scratchpad</a>, akin to NVIDIA's DLSS). Similarly, <a href="https://x.com/hanwenjiang1/status/2134130457793167362?Dk=29YkL-qvB7uI-xVINhE&amp;s=20">Hanwen Jiang's post</a> (<em>How to Write an Image</em>) used autoresearch to develop a visual language built from geometric primitives that could serve as a much cleaner bridge into diffusion.</li>
+          <li><strong>Automatic resource allocation.</strong> A learned router could predict how much budget to give the LLM (thinking effort, code length) and route each prompt to pure diffusion, pure code, or a hybrid, operating directly along the optimal curve in Figure 8.</li>
+          <li><strong>Test-time compute on the right axis.</strong> Current test-time scaling for visual generation mostly focuses on denoising steps and seed search (<a href="https://arxiv.org/abs/2501.09732">Ma et al., 2025</a>). For procedural or heavily structured scenes, spending extra compute on code is a much stronger scaling axis.</li>
+        </ol>
+        <p>My final take is that we should <strong>keep a sharp, well-trained boundary</strong> between LLMs and diffusion rather than blurring everything into one monolithic model. Code is editable, controllable, and persistent: any workflow that demands iterative refinement and fine-grained control (VFX, storyboarding, product shots) benefits from the precision of code first, with diffusion filling in the rest. Pure diffusion still shines on its own for one-off aesthetic exploration, quickly sampling ideas and establishing an overall mood where persistence isn't the goal.</p>
+        <p>So how much should an LLM draw? <strong>Anything procedural that can be cleanly expressed in code, leaving the stochastic rest to diffusion</strong>, with the exact handoff learned jointly as part of the system.</p>
+        <h3>Citation</h3>
+        <p>If you find this post useful, please cite it as:</p>
+        <h3>Notes &amp; References</h3>
+        <h4>Models Used in This Post</h4>
+        <ul>
+          <li>Nicole Wang, Zhanhao Liang, Xingjian Leng, and Liang Zheng, <a href="https://arxiv.org/abs/2612.02434"><em>Code-based Image Generation: Benchmarking, Baselines, and Improved Rewards</em></a> (2026)</li>
+          <li>Shengming Yin, Zhening Liu, Ningyuan Tang, et al., <a href="https://arxiv.org/abs/2612.18943"><em>Qwen-Image-2.1: A General, Fast, and Strong Open Image Generation Foundation Model</em></a> (2026)</li>
+        </ul>
+        <h4>Visual Code, Primitives &amp; Diffusion Hybrids</h4>
+        <ul>
+          <li>Hongyang Du, Yunfei Xie, Cheng Wan, Xiaoyan Cong, Shihang Gui, Shitian Zhao, Vitor Guizilini, Chen Wei, Junjie Ye, and Yue Wang, <a href="https://arxiv.org/abs/2612.17346"><em>Code as Pixels: Language Model Programs for Better Image Diffusion</em></a> (2026)</li>
+          <li>Rishabh Agrawal and Adam Kortylewski, <a href="https://genintel.github.io/scratchpad/"><em>Editing Images by Thinking on a Scratchpad</em></a> (2026)</li>
+          <li>Long Lian, Boyi Li, Adam Yala, and Trevor Darrell, <a href="https://arxiv.org/abs/2305.13655"><em>LLM-grounded Diffusion: Enhancing Prompt Understanding of Text-to-Image Diffusion Models with Large Language Models</em></a> (TMLR 2024)</li>
+        </ul>
+        <h4>Structure–Residual &amp; Diffusion Image Compression</h4>
+        <ul>
+          <li>Léon Bottou, Patrick Haffner, Paul G. Howard, Patrice Simard, Yoshua Bengio, and Yann LeCun, <a href="https://doi.org/10.1117/1.482609"><em>High Quality Document Image Compression with DjVu</em></a> (<em>Journal of Electronic Imaging</em>, 1998)</li>
+          <li>Lucas Theis, Tim Salimans, Matthew D. Hoffman, and Fabian Mentzer, <a href="https://arxiv.org/abs/2206.08889"><em>Lossy Compression with Gaussian Diffusion</em></a> (2022)</li>
+          <li>Marlène Careil, Matthew J. Muckley, Jakob Verbeek, and Stéphane Lathuilière, <a href="https://arxiv.org/abs/2310.10325"><em>Towards Image Compression with Perfect Realism at Ultra-Low Bitrates</em></a> (PerCo, ICLR 2024)</li>
+          <li>Eric Lei, Yiğit Berkay Uslu, Hamed Hassani, and Shirin Saeedi Bidokhti, <a href="https://arxiv.org/abs/2307.01944"><em>Text + Sketch: Image Compression at Ultra Low Rates</em></a> (ICML 2023 Neural Compression Workshop)</li>
+        </ul>
+        <h4>Test-Time Compute for Diffusion</h4>
+        <ul>
+          <li>Nanye Ma, Shangyuan Tong, Haolin Jia, Hexiang Hu, Yu-Chuan Su, Mingda Zhang, Xuan Yang, Yandong Li, Tommi Jaakkola, Xuhui Jia, and Saining Xie, <a href="https://arxiv.org/abs/2501.09732"><em>Inference-Time Scaling for Diffusion Models beyond Scaling Denoising Steps</em></a> (CVPR 2025)</li>
+        </ul>
+        <h4>Noise and Spatial Frequency in Diffusion</h4>
+        <ul>
+          <li>Sander Dieleman, <a href="https://sander.ai/2024/09/02/spectral-autoregression.html"><em>Diffusion models are spectral autoregressors</em></a> (2024)</li>
+        </ul>
+      </article>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>

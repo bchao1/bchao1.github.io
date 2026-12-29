@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bchao1.github.io/sitemap.xml

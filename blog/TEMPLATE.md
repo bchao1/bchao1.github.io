@@ -21,7 +21,7 @@ To start a new post:
 2. Write `post.md` with YAML frontmatter.
 3. Put all figures in `blog/<slug>/figures/`.
 4. Preview locally with `python3 -m http.server` from the repo root and open `http://localhost:8000/blog/<slug>/`.
-5. Add an entry to `projects.html` under `data-category="blog"`.
+5. Run `python3 blog/sync.py --rebuild-html` to populate SEO metadata and static crawlable HTML in `blog/<slug>/index.html`, then add an entry to `blog/index.html`, `blog/feed.xml`, and `sitemap.xml`.
 
 ### Syncing from project repos
 

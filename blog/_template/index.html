@@ -1,11 +1,12 @@
 <!DOCTYPE HTML>
-<!-- Unified blog post shell. Copy blog/_template/ to start a new post and edit only post.md. -->
+<!-- Unified blog post shell. Copy blog/_template/ to start a new post and edit post.md, then run `python3 blog/sync.py --rebuild-html` to populate SEO metadata and static fallback HTML. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Brian Chao">
-    <title>Brian Chao</title>
+    <title>Blog &mdash; Brian Chao</title>
+    <link rel="alternate" type="application/rss+xml" title="Blog &mdash; Brian Chao" href="../feed.xml">
     <link rel="shortcut icon" href="../../images/favicon/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,10 @@
 
   <body>
     <main class="post">
-      <nav class="post-back"><a href="../../projects.html">&larr; Blog and Personal Projects</a></nav>
+      <nav class="post-topbar" aria-label="Blog navigation">
+        <a href="../">&larr; Blog</a>
+        <a href="../../">Brian Chao&rsquo;s website &rarr;</a>
+      </nav>
       <article id="post"></article>
     </main>
 

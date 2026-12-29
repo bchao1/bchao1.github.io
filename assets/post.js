@@ -203,7 +203,7 @@
       }
 
       if (h1) {
-        document.title = h1.textContent + ' | Brian Chao';
+        document.title = h1.textContent + ' — Brian Chao';
 
         // Insert subtitle and byline right under h1 if frontmatter is present
         var anchor = h1;
@@ -217,7 +217,12 @@
 
         var parts = [];
         parts.push(meta.author || 'Brian Chao');
-        if (meta.date) parts.push(formatDate(meta.date));
+        if (meta.date) {
+          var formattedDate = formatDate(meta.date);
+          parts.push(/^\d{4}-\d{2}-\d{2}$/.test(meta.date)
+            ? '<time datetime="' + meta.date + '">' + formattedDate + '</time>'
+            : formattedDate);
+        }
         parts.push(mins + ' min read');
 
         // Only inject byline if there isn't already a legacy italic date line right after h1

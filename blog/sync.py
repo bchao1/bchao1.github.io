@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Sync blog posts and figures from their project repos into bchao1.github.io/blog/<slug>/.
+"""Sync blog posts and figures from their project repos into bchao1.github.io/blog/<slug>/,
+and render SEO-complete, static-crawlable index.html shells from each post's post.md.
 
 Usage:
-    sync-posts                  # sync all registered posts
-    sync-posts how-much-should-an-llm-draw   # sync a single post by slug
-    sync-posts --check          # check whether any post is out of sync (non-zero if stale)
+    python3 blog/sync.py                       # sync all registered posts + rebuild HTML
+    python3 blog/sync.py how-much-should-an-llm-draw
+    python3 blog/sync.py --rebuild-html        # rebuild index.html for local blog/<slug>/post.md
+    python3 blog/sync.py --check               # check whether any post is out of sync
 """
 from __future__ import annotations
 
 import argparse
+import html
+import json
 import re
 import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 
 BLOG_ROOT = Path(__file__).resolve().parent
-TEMPLATE_HTML = BLOG_ROOT / "_template" / "index.html"
+SITE_URL = "https://bchao1.github.io"
+BLOG_URL = f"{SITE_URL}/blog/"
 
 POSTS = [
     {
@@ -38,6 +44,338 @@ def ensure_author(md: str, author: str) -> str:
     return f"---{fm}---{parts[2]}"
 
 
+def parse_frontmatter(md: str) -> tuple[dict[str, str], str]:
+    meta: dict[str, str] = {}
+    m = re.match(r"^---\r?\n([\s\S]*?)\r?\n---\r?\n?", md)
+    if not m:
+        return meta, md
+    for line in m.group(1).splitlines():
+        kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.+)$", line)
+        if kv:
+            meta[kv.group(1).strip().lower()] = kv.group(2).strip().strip("\"'")
+    return meta, md[m.end():]
+
+
+def format_date(date_str: str) -> str:
+    if not date_str:
+        return ""
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return f"{dt.strftime('%B')} {dt.day}, {dt.year}"
+    except ValueError:
+        return date_str
+
+
+def strip_markdown_inline(text: str) -> str:
+    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"(\*\*|__|\*|_)(.*?)\1", r"\2", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def render_inline_html(text: str) -> str:
+    """Minimal safe Markdown inline renderer for static crawler fallback HTML."""
+    placeholders: list[str] = []
+
+    def stash(snippet: str) -> str:
+        idx = len(placeholders)
+        placeholders.append(snippet)
+        return f"\x00PH{idx}\x00"
+
+    # Strip inline HTML spans/tags to plain text before escaping
+    text = re.sub(r"</?span[^>]*>", "", text)
+    # Links [label](url)
+    def repl_link(m: re.Match[str]) -> str:
+        raw_label = html.escape(m.group(1), quote=False)
+        raw_label = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", raw_label)
+        raw_label = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", raw_label)
+        href = html.escape(m.group(2).strip(), quote=True)
+        return stash(f'<a href="{href}">{raw_label}</a>')
+
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
+    # Inline code `...`
+    text = re.sub(
+        r"`([^`]+)`",
+        lambda m: stash(f"<code>{html.escape(m.group(1), quote=False)}</code>"),
+        text,
+    )
+    escaped = html.escape(text, quote=False)
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
+    for i, snippet in enumerate(placeholders):
+        escaped = escaped.replace(f"\x00PH{i}\x00", snippet)
+    return escaped
+
+
+def render_static_article(meta: dict[str, str], body: str) -> str:
+    """Build clean semantic static HTML inside <article id="post"> so crawlers
+    and non-JS browsers index the full post immediately; assets/post.js replaces
+    it with the KaTeX + interactive enhanced render in browsers."""
+    lines = body.splitlines()
+    blocks: list[str] = []
+    title = meta.get("title", "")
+    subtitle = meta.get("subtitle", "")
+    author = meta.get("author", "Brian Chao")
+    date_iso = meta.get("date", "")
+    date_human = format_date(date_iso)
+
+    # Emit header (h1, subtitle, byline)
+    has_h1 = any(re.match(r"^#\s+", ln) for ln in lines[:5])
+    if not has_h1 and title:
+        blocks.append(f"        <h1>{html.escape(title)}</h1>")
+
+    header_injected = False
+
+    def header_meta_html() -> list[str]:
+        out: list[str] = []
+        if subtitle:
+            out.append(f'        <p class="post-subtitle">{html.escape(subtitle)}</p>')
+        by_parts = [html.escape(author)]
+        if date_iso:
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
+                by_parts.append(f'<time datetime="{html.escape(date_iso)}">{html.escape(date_human)}</time>')
+            else:
+                by_parts.append(html.escape(date_human))
+        out.append('        <p class="post-byline">' + '<span class="byline-sep">&middot;</span>'.join(by_parts) + "</p>")
+        return out
+
+    if not has_h1:
+        blocks.extend(header_meta_html())
+        header_injected = True
+
+    in_code = False
+    in_details = False
+    para: list[str] = []
+    list_tag: str | None = None
+    list_items: list[str] = []
+
+    def flush_para() -> None:
+        if para:
+            txt = " ".join(para).strip()
+            if txt:
+                blocks.append(f"        <p>{render_inline_html(txt)}</p>")
+            para.clear()
+
+    def flush_list() -> None:
+        nonlocal list_tag
+        if list_tag and list_items:
+            inner = "\n".join(f"          <li>{item}</li>" for item in list_items)
+            blocks.append(f"        <{list_tag}>\n{inner}\n        </{list_tag}>")
+            list_items.clear()
+        list_tag = None
+
+    def flush_all() -> None:
+        flush_para()
+        flush_list()
+
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        stripped = raw.strip()
+        i += 1
+
+        if stripped.startswith("```"):
+            flush_all()
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+
+        if stripped.startswith("<details"):
+            flush_all()
+            in_details = True
+            continue
+        if stripped.startswith("</details>"):
+            in_details = False
+            continue
+        if in_details:
+            continue
+
+        if not stripped:
+            flush_all()
+            continue
+
+        if stripped.startswith("<!--") or stripped == "---" or stripped.startswith("|"):
+            flush_all()
+            continue
+
+        # Images (skip raw image markdown; keep caption as figcaption if present)
+        if re.match(r"^!\[[^\]]*\]\([^)]+\)$", stripped):
+            flush_all()
+            continue
+
+        # Headings
+        hm = re.match(r"^(#{1,4})\s+(.+)$", stripped)
+        if hm:
+            flush_all()
+            level = len(hm.group(1))
+            heading_txt = render_inline_html(hm.group(2).strip())
+            blocks.append(f"        <h{level}>{heading_txt}</h{level}>")
+            if level == 1 and not header_injected:
+                blocks.extend(header_meta_html())
+                header_injected = True
+            continue
+
+        # Blockquotes
+        if stripped.startswith(">"):
+            flush_all()
+            q = stripped.lstrip(">").strip()
+            if q:
+                blocks.append(f"        <blockquote><p>{render_inline_html(q)}</p></blockquote>")
+            continue
+
+        # Display math blocks
+        if stripped.startswith("$$"):
+            flush_all()
+            continue
+
+        # Italic caption line right after an image
+        if stripped.startswith("*Figure ") and stripped.endswith("*"):
+            flush_all()
+            continue
+
+        # Unordered list items
+        um = re.match(r"^[-*]\s+(.+)$", stripped)
+        if um:
+            flush_para()
+            if list_tag != "ul":
+                flush_list()
+                list_tag = "ul"
+            list_items.append(render_inline_html(um.group(1).strip()))
+            continue
+
+        # Ordered list items
+        om = re.match(r"^\d+\.\s+(.+)$", stripped)
+        if om:
+            flush_para()
+            if list_tag != "ol":
+                flush_list()
+                list_tag = "ol"
+            list_items.append(render_inline_html(om.group(1).strip()))
+            continue
+
+        flush_list()
+        para.append(stripped)
+
+    flush_all()
+    return "\n".join(blocks)
+
+
+def build_post_html(slug: str, md_text: str) -> str:
+    meta, body = parse_frontmatter(md_text)
+    title = meta.get("title")
+    if not title:
+        m = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+        title = m.group(1).strip() if m else slug.replace("-", " ").title()
+
+    author = meta.get("author", "Brian Chao")
+    date_iso = meta.get("date", "")
+    description = meta.get("subtitle", "")
+    if not description:
+        for block in body.split("\n\n"):
+            b = block.strip()
+            if b and not b.startswith(("#", "!", "*", ">", "-", "`", "<")):
+                description = strip_markdown_inline(b)[:220]
+                break
+
+    canonical = f"{BLOG_URL}{slug}/"
+    page_title = f"{title} — {author}"
+
+    ld: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": title,
+        "description": description,
+        "url": canonical,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        "author": {"@type": "Person", "name": author, "url": f"{SITE_URL}/"},
+        "isPartOf": {"@type": "Blog", "name": "Blog", "url": BLOG_URL},
+    }
+    if date_iso:
+        ld["datePublished"] = date_iso
+
+    ld_json = json.dumps(ld, indent=2, ensure_ascii=False)
+    ld_indented = "\n".join("      " + ln for ln in ld_json.splitlines())
+
+    pub_meta = (
+        f'    <meta property="article:published_time" content="{html.escape(date_iso, quote=True)}">\n'
+        if date_iso
+        else ""
+    )
+    static_article = render_static_article(meta, body)
+
+    return f"""<!DOCTYPE HTML>
+<!-- Generated from post.md by blog/sync.py. Edit post.md and run `python3 blog/sync.py --rebuild-html`. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{html.escape(page_title)}</title>
+    <meta name="author" content="{html.escape(author, quote=True)}">
+    <meta name="description" content="{html.escape(description, quote=True)}">
+    <link rel="canonical" href="{html.escape(canonical, quote=True)}">
+    <link rel="alternate" type="application/rss+xml" title="Blog &mdash; Brian Chao" href="{BLOG_URL}feed.xml">
+    <link rel="shortcut icon" href="../../images/favicon/favicon.ico" type="image/x-icon">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Brian Chao's Blog">
+    <meta property="og:title" content="{html.escape(title, quote=True)}">
+    <meta property="og:description" content="{html.escape(description, quote=True)}">
+    <meta property="og:url" content="{html.escape(canonical, quote=True)}">
+{pub_meta}    <meta property="article:author" content="{html.escape(author, quote=True)}">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:creator" content="@BrianCChao">
+    <meta name="twitter:title" content="{html.escape(title, quote=True)}">
+    <meta name="twitter:description" content="{html.escape(description, quote=True)}">
+
+    <script type="application/ld+json">
+{ld_indented}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+    <link rel="stylesheet" href="../../assets/post.css">
+  </head>
+
+  <body>
+    <main class="post">
+      <nav class="post-topbar" aria-label="Blog navigation">
+        <a href="../">&larr; Blog</a>
+        <a href="../../">Brian Chao&rsquo;s website &rarr;</a>
+      </nav>
+      <article id="post">
+{static_article}
+      </article>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+    <script src="../../assets/post.js"></script>
+  </body>
+</html>
+"""
+
+
+def rebuild_local_html(slug: str, check_only: bool = False) -> bool:
+    dst_dir = BLOG_ROOT / slug
+    dst_md = dst_dir / "post.md"
+    dst_html = dst_dir / "index.html"
+    if not dst_md.exists():
+        return False
+    rendered_html = build_post_html(slug, dst_md.read_text())
+    stale = (not dst_html.exists()) or dst_html.read_text() != rendered_html
+    if stale and not check_only:
+        dst_html.write_text(rendered_html)
+    verb = "STALE" if check_only and stale else ("OK" if check_only else ("updated" if stale else "up-to-date"))
+    print(f"[{slug}] index.html {verb}")
+    return stale
+
+
 def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
     """Returns (had_changes_or_stale, missing_assets)."""
     slug = cfg["slug"]
@@ -58,6 +396,7 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
     pattern = re.escape(prefix) + r"([^\)\]\s\"']+)"
     refs = sorted(set(re.findall(pattern, text)))
     rendered_md = text.replace(prefix, "figures/")
+    rendered_html = build_post_html(slug, rendered_md)
 
     missing: list[str] = []
     changed = 0
@@ -68,11 +407,11 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
     if not check_only:
         dst_fig.mkdir(parents=True, exist_ok=True)
 
-    # 1. Template index.html
-    if needs_copy(TEMPLATE_HTML, dst_html):
+    # 1. SEO-enriched index.html
+    if (not dst_html.exists()) or dst_html.read_text() != rendered_html:
         changed += 1
         if not check_only:
-            shutil.copy2(TEMPLATE_HTML, dst_html)
+            dst_html.write_text(rendered_html)
 
     # 2. Markdown prose
     if (not dst_md.exists()) or dst_md.read_text() != rendered_md:
@@ -116,10 +455,21 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Sync blog posts from project repos to bchao1.github.io/blog/")
+    ap = argparse.ArgumentParser(description="Sync blog posts and generate SEO-ready index.html files")
     ap.add_argument("slugs", nargs="*", help="Optional post slug(s) to sync (default: all)")
+    ap.add_argument("--rebuild-html", action="store_true", help="Rebuild index.html from local blog/<slug>/post.md files")
     ap.add_argument("--check", action="store_true", help="Dry-run; exit 1 if any post is out of sync")
     args = ap.parse_args()
+
+    if args.rebuild_html:
+        local_slugs = args.slugs or sorted(
+            d.name for d in BLOG_ROOT.iterdir()
+            if d.is_dir() and not d.name.startswith("_") and (d / "post.md").exists()
+        )
+        any_stale = False
+        for slug in local_slugs:
+            any_stale |= rebuild_local_html(slug, check_only=args.check)
+        return 1 if (args.check and any_stale) else 0
 
     selected = POSTS
     if args.slugs:

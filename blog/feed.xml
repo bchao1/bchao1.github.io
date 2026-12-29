@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog — Brian Chao</title>
+    <link>https://bchao1.github.io/blog/</link>
+    <atom:link href="https://bchao1.github.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Essays and notes by Brian Chao on visual generative models, art history, formalism, and AI.</description>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>How Much Should an LLM Draw?</title>
+      <link>https://bchao1.github.io/blog/how-much-should-an-llm-draw/</link>
+      <guid isPermaLink="true">https://bchao1.github.io/blog/how-much-should-an-llm-draw/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Visual code and diffusion are not competing paradigms—they are two ends of a continuous rate–distortion channel. A framework and empirical study on Pictor-27B and Qwen-Image-2.1 measuring how much of an image should be specified symbolically versus filled in by diffusion.</description>
+    </item>
+  </channel>
+</rss>

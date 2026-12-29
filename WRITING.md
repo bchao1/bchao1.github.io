@@ -14,4 +14,4 @@ See **[blog/TEMPLATE.md](blog/TEMPLATE.md)** for the full unified blog post temp
    python3 -m http.server
    ```
    Open `http://localhost:8000/blog/<short-name>/`.
-5. Add an entry on `projects.html` linking to `blog/<short-name>/`.
+5. Run `python3 blog/sync.py --rebuild-html` to populate SEO metadata and static crawlable HTML in `blog/<short-name>/index.html`, then add an entry to `blog/index.html` and `blog/feed.xml` (and `sitemap.xml`).

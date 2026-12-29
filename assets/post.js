@@ -26,6 +26,13 @@
 (function () {
   var VIDEO = /\.(mp4|webm|mov)$/i;
 
+  // The X link under the title and the follow box at the end of each post. The logo comes from post.css.
+  // Keep the markup in step with X_HANDLE and FOLLOW_BOX in blog/sync.py.
+  var X_URL = 'https://x.com/BrianCChao';
+  var X_HANDLE = '<a class="x-handle" href="' + X_URL + '" rel="me">@BrianCChao</a>';
+  var FOLLOW_BOX = '<span>I share new posts and research on X.</span>' +
+    '<a class="x-follow" href="' + X_URL + '" rel="me">Follow @BrianCChao</a>';
+
   function parseFrontmatter(md) {
     var meta = {};
     var m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -217,6 +224,7 @@
 
         var parts = [];
         parts.push(meta.author || 'Brian Chao');
+        if (parts[0] === 'Brian Chao') parts.push(X_HANDLE);
         if (meta.date) {
           var formattedDate = formatDate(meta.date);
           parts.push(/^\d{4}-\d{2}-\d{2}$/.test(meta.date)
@@ -238,6 +246,15 @@
       }
 
       linkFigureRefs(el);
+
+      // The follow box goes right after the last paragraph, before the citation and reference sections.
+      var follow = document.createElement('aside');
+      follow.className = 'follow-box';
+      follow.innerHTML = FOLLOW_BOX;
+      var backMatter = Array.prototype.find.call(el.children, function (n) {
+        return /^H[2-4]$/.test(n.tagName) && /^(Citation|Notes & References|Sources|References)\b/.test(n.textContent.trim());
+      });
+      el.insertBefore(follow, backMatter || null);
     })
     .catch(function () {
       el.innerHTML = '<p>Could not load <code>post.md</code>. When previewing locally, run ' +

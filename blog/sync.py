@@ -23,6 +23,15 @@ BLOG_ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://bchao1.github.io"
 BLOG_URL = f"{SITE_URL}/blog/"
 
+# Same markup as X_HANDLE and FOLLOW_BOX in assets/post.js. The logo comes from assets/post.css.
+X_URL = "https://x.com/BrianCChao"
+X_HANDLE = f'<a class="x-handle" href="{X_URL}" rel="me">@BrianCChao</a>'
+FOLLOW_BOX = (
+    '        <aside class="follow-box"><span>I share new posts and research on X.</span>'
+    f'<a class="x-follow" href="{X_URL}" rel="me">Follow @BrianCChao</a></aside>'
+)
+BACK_MATTER = re.compile(r"\s*<h[2-4]>(Citation|Notes &amp; References|Sources|References)\b")
+
 POSTS = [
     {
         "slug": "how-much-should-an-llm-draw",
@@ -133,6 +142,8 @@ def render_static_article(meta: dict[str, str], body: str) -> str:
         if subtitle:
             out.append(f'        <p class="post-subtitle">{html.escape(subtitle)}</p>')
         by_parts = [html.escape(author)]
+        if author == "Brian Chao":
+            by_parts.append(X_HANDLE)
         if date_iso:
             if re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
                 by_parts.append(f'<time datetime="{html.escape(date_iso)}">{html.escape(date_human)}</time>')
@@ -260,6 +271,8 @@ def render_static_article(meta: dict[str, str], body: str) -> str:
         para.append(stripped)
 
     flush_all()
+    end = next((n for n, b in enumerate(blocks) if BACK_MATTER.match(b)), len(blocks))
+    blocks.insert(end, FOLLOW_BOX)
     return "\n".join(blocks)
 
 

@@ -13,6 +13,7 @@
   --code-bg: #F3EFE8;
   --sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
   --serif: "Newsreader", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --x-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/%3E%3C/svg%3E");
   --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 
@@ -244,6 +245,81 @@ main.blog-index {
 .post-byline .byline-sep {
   margin: 0 6px;
   color: #B4AEA3;
+}
+
+/* X (Twitter) handle under the title, and the follow button */
+.x-handle::before,
+.x-follow::before {
+  content: "";
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 5px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  -webkit-mask: var(--x-logo) center / contain no-repeat;
+  mask: var(--x-logo) center / contain no-repeat;
+}
+
+.post a.x-handle {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.post a.x-handle:hover {
+  color: var(--accent);
+}
+
+a.x-follow,
+.post a.x-follow {
+  display: inline-block;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FFFFFF;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.x-follow:hover,
+.post a.x-follow:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.follow-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 44px 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+/* A post may already have a divider before the citation: use it as the top line */
+.post hr + .follow-box {
+  margin-top: -22px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.blog-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 18px;
 }
 
 /* Fallback if a post uses an italic line right after h1 instead of YAML frontmatter */

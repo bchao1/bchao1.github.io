@@ -15,6 +15,7 @@ import html
 import json
 import re
 import shutil
+import struct
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -276,6 +277,41 @@ def render_static_article(meta: dict[str, str], body: str) -> str:
     return "\n".join(blocks)
 
 
+def image_info(path: Path) -> tuple[str | None, int | None, int | None]:
+    """Return (mime, width, height) for PNG/JPEG without third-party dependencies."""
+    if not path.exists():
+        return None, None, None
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        w, h = struct.unpack(">II", data[16:24])
+        return "image/png", w, h
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            while i < len(data) and data[i] == 0xFF:
+                i += 1
+            if i >= len(data):
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > len(data):
+                break
+            seg_len = struct.unpack(">H", data[i : i + 2])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if i + 7 <= len(data):
+                    h, w = struct.unpack(">HH", data[i + 3 : i + 7])
+                    return "image/jpeg", w, h
+                break
+            i += seg_len
+        return "image/jpeg", None, None
+    return None, None, None
+
+
 def build_post_html(slug: str, md_text: str) -> str:
     meta, body = parse_frontmatter(md_text)
     title = meta.get("title")
@@ -296,6 +332,20 @@ def build_post_html(slug: str, md_text: str) -> str:
     canonical = f"{BLOG_URL}{slug}/"
     page_title = f"{title} — {author}"
 
+    image_rel = meta.get("image", "").strip()
+    image_alt = meta.get("image_alt", "").strip() or title
+    image_url = ""
+    image_mime: str | None = None
+    image_w: int | None = None
+    image_h: int | None = None
+    if image_rel:
+        if image_rel.startswith(("http://", "https://")):
+            image_url = image_rel
+        else:
+            clean_rel = image_rel.lstrip("./")
+            image_url = f"{canonical}{clean_rel}"
+            image_mime, image_w, image_h = image_info(BLOG_ROOT / slug / clean_rel)
+
     ld: dict[str, object] = {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -306,6 +356,8 @@ def build_post_html(slug: str, md_text: str) -> str:
         "author": {"@type": "Person", "name": author, "url": f"{SITE_URL}/"},
         "isPartOf": {"@type": "Blog", "name": "Blog", "url": BLOG_URL},
     }
+    if image_url:
+        ld["image"] = image_url
     if date_iso:
         ld["datePublished"] = date_iso
 
@@ -317,6 +369,23 @@ def build_post_html(slug: str, md_text: str) -> str:
         if date_iso
         else ""
     )
+    og_image_lines: list[str] = []
+    tw_image_lines: list[str] = []
+    if image_url:
+        esc_img = html.escape(image_url, quote=True)
+        esc_alt = html.escape(image_alt, quote=True)
+        og_image_lines.append(f'    <meta property="og:image" content="{esc_img}">')
+        if image_mime:
+            og_image_lines.append(f'    <meta property="og:image:type" content="{image_mime}">')
+        if image_w and image_h:
+            og_image_lines.append(f'    <meta property="og:image:width" content="{image_w}">')
+            og_image_lines.append(f'    <meta property="og:image:height" content="{image_h}">')
+        og_image_lines.append(f'    <meta property="og:image:alt" content="{esc_alt}">')
+        tw_image_lines.append(f'    <meta name="twitter:image" content="{esc_img}">')
+        tw_image_lines.append(f'    <meta name="twitter:image:alt" content="{esc_alt}">')
+    og_image_meta = ("\n".join(og_image_lines) + "\n") if og_image_lines else ""
+    tw_image_meta = ("\n" + "\n".join(tw_image_lines)) if tw_image_lines else ""
+    tw_card = "summary_large_image" if image_url else "summary"
     static_article = render_static_article(meta, body)
 
     return f"""<!DOCTYPE HTML>
@@ -337,12 +406,12 @@ def build_post_html(slug: str, md_text: str) -> str:
     <meta property="og:title" content="{html.escape(title, quote=True)}">
     <meta property="og:description" content="{html.escape(description, quote=True)}">
     <meta property="og:url" content="{html.escape(canonical, quote=True)}">
-{pub_meta}    <meta property="article:author" content="{html.escape(author, quote=True)}">
+{og_image_meta}{pub_meta}    <meta property="article:author" content="{html.escape(author, quote=True)}">
 
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="{tw_card}">
     <meta name="twitter:creator" content="@BrianCChao">
     <meta name="twitter:title" content="{html.escape(title, quote=True)}">
-    <meta name="twitter:description" content="{html.escape(description, quote=True)}">
+    <meta name="twitter:description" content="{html.escape(description, quote=True)}">{tw_image_meta}
 
     <script type="application/ld+json">
 {ld_indented}
@@ -409,7 +478,6 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
     pattern = re.escape(prefix) + r"([^\)\]\s\"']+)"
     refs = sorted(set(re.findall(pattern, text)))
     rendered_md = text.replace(prefix, "figures/")
-    rendered_html = build_post_html(slug, rendered_md)
 
     missing: list[str] = []
     changed = 0
@@ -420,19 +488,7 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
     if not check_only:
         dst_fig.mkdir(parents=True, exist_ok=True)
 
-    # 1. SEO-enriched index.html
-    if (not dst_html.exists()) or dst_html.read_text() != rendered_html:
-        changed += 1
-        if not check_only:
-            dst_html.write_text(rendered_html)
-
-    # 2. Markdown prose
-    if (not dst_md.exists()) or dst_md.read_text() != rendered_md:
-        changed += 1
-        if not check_only:
-            dst_md.write_text(rendered_md)
-
-    # 3. Referenced assets + interactive HTML sub-dependencies
+    # 1. Referenced assets + interactive HTML sub-dependencies (copy first so HTML sees image dimensions)
     asset_count = 0
     for rel in refs:
         s = src_assets / rel
@@ -458,6 +514,19 @@ def sync_post(cfg: dict, check_only: bool = False) -> tuple[bool, list[str]]:
                         if not check_only:
                             d_sub.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copy2(s_sub, d_sub)
+
+    # 2. SEO-enriched index.html
+    rendered_html = build_post_html(slug, rendered_md)
+    if (not dst_html.exists()) or dst_html.read_text() != rendered_html:
+        changed += 1
+        if not check_only:
+            dst_html.write_text(rendered_html)
+
+    # 3. Markdown prose
+    if (not dst_md.exists()) or dst_md.read_text() != rendered_md:
+        changed += 1
+        if not check_only:
+            dst_md.write_text(rendered_md)
 
     verb = "STALE" if check_only and changed else ("OK" if check_only else ("updated" if changed else "up-to-date"))
     detail = f" ({changed} file{'s' if changed != 1 else ''})" if changed else ""

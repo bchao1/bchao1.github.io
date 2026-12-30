@@ -3,6 +3,8 @@ title: "How Much Should an LLM Draw?"
 subtitle: "Visual code and diffusion as two ends of a continuous rate–distortion channel"
 status: "v1.0-final"
 date: "2026-12-23"
+image: "figures/social/social_thumb.jpg"
+image_alt: "Three pelicans riding bicycles along one pier: SVG code, code-guided diffusion, and pure diffusion"
 author: "Brian Chao"
 ---
 

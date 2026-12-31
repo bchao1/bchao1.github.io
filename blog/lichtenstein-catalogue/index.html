@@ -31,11 +31,13 @@
   /* Header */
   .masthead { padding-top: 44px; padding-bottom: 28px; }
   h1 { margin-bottom: 10px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-  .masthead .intro, .changed p { max-width: 68ch; font-size: var(--text); line-height: var(--text-line); }
+  .masthead .intro, .stage-desc p:first-child { max-width: 68ch; font-size: var(--text); line-height: var(--text-line); }
 
   /* Buttons */
   .btn { min-height: 32px; padding: 4px 12px; border: 1px solid var(--rule); background: none; cursor: pointer; }
   .btn:hover { border-color: var(--ink); }
+  .link-btn { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .link-btn:hover { color: var(--muted); }
   .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px 22px; }
   .tabs button { padding: 4px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
@@ -55,53 +57,44 @@
   .stage-meta .byline { color: var(--muted); }
   .stage-meta .byline b { font-weight: 500; color: var(--ink); }
   .stage-meta .tabs { flex: none; margin-left: auto; }
-  .mode-controls { display: flex; justify-content: flex-end; margin-top: 10px; }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--caption); }
-  .controls input[type="range"] { width: 170px; }
-  .controls output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-  .controls .play { min-width: 66px; }
-  .controls .end { color: var(--muted); }
-  .cadence { gap: 14px; margin-left: 6px; }
-  .cadence button { padding: 4px 0 3px; }
-  .note { padding-top: 10px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
-  .stage { padding: 22px 0 26px; }
+  .stage-desc { margin-top: 14px; }
+  .stage-desc .meta { margin-top: 4px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
+  .stage { padding: 22px 0 28px; }
 
   .diptych { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 32px; }
   .diptych figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-items: start; min-width: 0; }
   .diptych img { align-self: end; width: min(100%, var(--w)); height: auto; }
-  figcaption { padding-top: 10px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
+  figcaption, .frame-bar { padding-top: 10px; min-height: 29px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
   figcaption strong { font-weight: 500; color: var(--ink); }
 
-  .frame { position: relative; width: 100%; max-width: var(--w); aspect-ratio: var(--shape); margin: 0 auto; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .frame-wrap { width: min(calc((100% - 32px) / 2), var(--w)); margin: 0 auto; }
+  .frame { position: relative; width: 100%; aspect-ratio: var(--shape); overflow: hidden; user-select: none; -webkit-user-select: none; }
   .frame img, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .frame canvas, .frame .divider, .frame .tag { display: none; }
-  .stage[data-mode="side"] .frame, .stage:not([data-mode="side"]) .diptych { display: none; }
-  .stage[data-mode="morph"] canvas { display: block; }
-  .stage[data-mode="morph"] .frame img { visibility: hidden; }
+  .frame canvas, .frame .divider { display: none; }
+  .frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .frame-bar input[type="range"] { flex: 1 1 100px; min-width: 60px; height: 18px; margin: 0; }
+  .frame-bar #blink-status { font-weight: 500; color: var(--ink); }
+  .stage[data-mode="side"] .frame-wrap, .stage:not([data-mode="side"]) .diptych { display: none; }
+  .stage[data-mode="morph"] canvas { display: block; z-index: 2; }
+  .stage[data-mode="morph"] .frame-painting { visibility: hidden; }
   .stage[data-mode="wipe"] .frame { cursor: ew-resize; touch-action: pan-y; }
   .stage[data-mode="wipe"] .frame-comic { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
-  .stage[data-mode="wipe"] .divider { display: block; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.3); pointer-events: none; }
+  .stage[data-mode="wipe"] .divider { display: block; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.3); pointer-events: none; z-index: 3; }
   .divider::after { content: ""; position: absolute; top: 50%; left: 50%; width: 10px; height: 36px; margin: -18px 0 0 -5px; background: #fff; border: 1px solid rgba(17, 17, 17, 0.45); }
-  .frame .tag { position: absolute; top: 0; padding: 4px 9px; background: var(--bg); font-size: 12px; color: var(--ink); pointer-events: none; }
-  .stage[data-mode="wipe"] .tag-left, .stage[data-mode="wipe"] .tag-right, .stage[data-mode="blink"] .tag-blink { display: block; }
-  .tag-left, .tag-blink { left: 0; }
-  .tag-right { right: 0; }
   .stage[data-mode="blink"] .frame { cursor: pointer; }
   .stage[data-mode="blink"] .frame[data-show="comic"] .frame-painting,
   .stage[data-mode="blink"] .frame[data-show="painting"] .frame-comic { visibility: hidden; }
 
-  /* Archival record */
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
-  .record { padding-bottom: 8px; }
-  .record h3 { font-size: var(--caption); font-weight: 500; line-height: var(--caption-line); color: var(--muted); }
-  .changed .meta { margin-top: 8px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
-  .dialogue { margin-top: 26px; }
+  /* Dialogue */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
+  .dialogue { padding-bottom: 8px; }
+  .dialogue h3 { font-size: var(--caption); font-weight: 500; line-height: var(--caption-line); color: var(--muted); }
   .text-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 10px; }
   .change-tag { font-size: var(--caption); color: var(--muted); }
-  .quote { padding-left: 14px; border-left: 2px solid var(--rule); }
-  .quote-from { font-size: 12.5px; font-weight: 500; color: var(--muted); }
-  .quote blockquote { margin-top: 4px; font-size: var(--quote); line-height: 1.55; letter-spacing: 0.01em; overflow-wrap: break-word; }
+  .quote { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 16px 18px 14px; background: var(--surface); }
+  .quote blockquote { font-size: var(--quote); line-height: 1.55; letter-spacing: 0.01em; overflow-wrap: break-word; }
   .quote blockquote.none { font-style: italic; color: var(--muted); }
+  .quote-from { align-self: flex-end; text-align: right; font-size: 12px; color: var(--muted); }
 
   /* Indexed catalogue */
   .catalogue { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--ink); }
@@ -160,17 +153,17 @@
     .stage-nav .btn { min-height: 36px; }
     .stage-meta { gap: 8px 16px; margin-top: 4px; }
     .stage-meta .tabs { margin-left: 0; }
-    .mode-controls { justify-content: flex-start; }
-    .controls input[type="range"] { flex: 1 1 120px; width: auto; }
+    .stage-desc { margin-top: 12px; }
     .stage { padding: 16px 0 22px; }
+    .frame-wrap { width: min(100%, var(--w)); }
     .diptych { gap: 0 12px; }
     .diptych.wide { grid-template-columns: 1fr; grid-template-rows: none; }
     .diptych.wide figure { display: block; grid-row: auto; }
     .diptych.wide figure + figure { margin-top: 22px; }
-    figcaption { padding-top: 8px; }
-    .pair { grid-template-columns: 1fr; gap: 16px; }
-    .dialogue { margin-top: 20px; }
-    .quote-from { font-size: 12px; }
+    figcaption, .frame-bar { padding-top: 8px; min-height: 26px; }
+    .pair { grid-template-columns: 1fr; gap: 12px; }
+    .quote { padding: 14px 15px 12px; }
+    .quote-from { font-size: 11.5px; }
     .catalogue { margin-top: 28px; padding-top: 22px; }
     .cat-head h2 { font-size: 19px; }
     .filters select { flex: 1 1 140px; max-width: none; }
@@ -213,65 +206,53 @@
           <button type="button" data-mode="morph" aria-pressed="false">Morph</button>
         </div>
       </div>
-      <div class="mode-controls" id="mode-controls" hidden>
-        <div class="controls" data-for="wipe" hidden>
-          <label class="end" for="wipe-range">Divider</label>
-          <input type="range" id="wipe-range" min="0" max="100" step="1" value="50" />
-        </div>
-        <div class="controls" data-for="blink" hidden>
-          <button type="button" class="btn play" id="blink-play">Play</button>
-          <button type="button" class="btn" id="blink-flip">Flip</button>
-          <div class="tabs cadence" id="cadence" role="group" aria-label="Blink speed">
-            <button type="button" data-ms="1200" aria-pressed="false">Slow</button>
-            <button type="button" data-ms="700" aria-pressed="true">Medium</button>
-            <button type="button" data-ms="400" aria-pressed="false">Fast</button>
-          </div>
-        </div>
-        <div class="controls" data-for="morph" hidden>
-          <button type="button" class="btn play" id="morph-play">Play</button>
-          <span class="end">Original Comic</span>
-          <input type="range" id="morph-range" min="0" max="100" step="1" value="0" aria-label="Transition from the original comic to Lichtenstein's work" />
-          <span class="end">Lichtenstein</span>
-          <output id="morph-value" for="morph-range" aria-live="off">0%</output>
-        </div>
+      <div class="stage-desc">
+        <p id="rec-changed"></p>
+        <p class="meta"><span id="rec-collection"></span> · <span id="rec-subject"></span></p>
       </div>
     </div>
-
-    <p class="note" id="wide-note" hidden>Diptych or tight-crop framing differs from the full comic panel; shown side by side for accurate proportion.</p>
 
     <div class="stage" id="stage" data-mode="side">
       <div class="diptych" id="diptych">
         <figure>
           <img id="side-comic" alt="" />
-          <figcaption><strong>Original comic</strong><span id="cap-detail"> · Detail framed to match canvas</span></figcaption>
+          <figcaption><strong>Original comic</strong></figcaption>
         </figure>
         <figure>
           <img id="side-painting" alt="" />
           <figcaption><strong>Roy Lichtenstein</strong></figcaption>
         </figure>
       </div>
-      <div class="frame" id="frame" data-show="comic">
-        <img class="frame-painting" id="frame-painting" alt="" draggable="false" />
-        <img class="frame-comic" id="frame-comic" alt="" draggable="false" />
-        <canvas id="morph-canvas" role="img"></canvas>
-        <div class="divider"></div>
-        <span class="tag tag-left" id="tag-left">Original Comic</span>
-        <span class="tag tag-right" id="tag-right">Lichtenstein</span>
-        <span class="tag tag-blink" id="blink-badge">Original Comic</span>
+      <div class="frame-wrap" id="frame-wrap">
+        <div class="frame" id="frame" data-show="comic">
+          <img class="frame-painting" id="frame-painting" alt="" draggable="false" />
+          <img class="frame-comic" id="frame-comic" alt="" draggable="false" />
+          <canvas id="morph-canvas" role="img"></canvas>
+          <div class="divider"></div>
+        </div>
+        <div class="frame-bar" data-for="wipe" hidden>
+          <span>Original comic</span>
+          <input type="range" id="wipe-range" min="0" max="100" step="1" value="50" aria-label="Wipe position between original comic and Lichtenstein" />
+          <span>Roy Lichtenstein</span>
+        </div>
+        <div class="frame-bar" data-for="blink" hidden>
+          <span id="blink-status" aria-live="polite">Original comic</span>
+          <button type="button" class="link-btn" id="blink-play">Pause</button>
+        </div>
+        <div class="frame-bar" data-for="morph" hidden>
+          <button type="button" class="link-btn" id="morph-play">Pause</button>
+          <span>Original comic</span>
+          <input type="range" id="morph-range" min="0" max="100" step="1" value="0" aria-label="Transition from original comic to Lichtenstein" />
+          <span>Roy Lichtenstein</span>
+        </div>
       </div>
     </div>
 
-    <div class="record">
-      <div class="changed">
-        <p id="rec-changed"></p>
-        <p class="meta"><span id="rec-collection"></span> · <span id="rec-subject"></span></p>
-      </div>
-      <div class="dialogue">
-        <div class="text-head"><h3>Dialogue</h3><span class="change-tag" id="rec-change"></span></div>
-        <div class="pair">
-          <div class="quote"><span class="quote-from">Original comic</span><blockquote id="rec-original"></blockquote></div>
-          <div class="quote"><span class="quote-from">Lichtenstein</span><blockquote id="rec-canvas"></blockquote></div>
-        </div>
+    <div class="dialogue">
+      <div class="text-head"><h3>Dialogue</h3><span class="change-tag" id="rec-change"></span></div>
+      <div class="pair">
+        <div class="quote"><blockquote id="rec-original"></blockquote><span class="quote-from">— Original comic</span></div>
+        <div class="quote"><blockquote id="rec-canvas"></blockquote><span class="quote-from">— Lichtenstein</span></div>
       </div>
     </div>
   </section>
@@ -397,24 +378,33 @@
       setImage($(place + "-comic"), work.source_image, work.source_size, comicAlt);
       setImage($(place + "-painting"), work.painting_image, work.painting_size, paintingAlt);
     }
+    for (const id of ["frame-comic", "frame-painting"]) {
+      const img = $(id);
+      if (img.decode) img.decode().catch(() => {});
+    }
     $("morph-canvas").setAttribute("aria-label", "Transition from the original comic panel to " + paintingAlt);
 
     // Side by side: at most 560 px high, and a small reproduction is enlarged 2.2 times at most
-    for (const [id, [w, h]] of [["side-comic", work.source_size], ["side-painting", work.painting_size]]) {
-      $(id).style.setProperty("--w", Math.round(Math.min(560 * w / h, w * 2.2)) + "px");
+    const sideW = ([w, h]) => Math.round(Math.min(560 * w / h, w * 2.2));
+    const wComic = sideW(work.source_size), wPaint = sideW(work.painting_size);
+    $("side-comic").style.setProperty("--w", wComic + "px");
+    $("side-painting").style.setProperty("--w", wPaint + "px");
+    // Match Wipe/Blink/Morph box size to Side by Side so switching modes causes no layout jump
+    if (work.aligned) {
+      const [w, h] = work.source_size;
+      $("frame-wrap").style.setProperty("--w", wComic + "px");
+      frame.style.setProperty("--shape", w + " / " + h);
+    } else {
+      const fits = [work.source_size, work.painting_size].map(([w, h]) => {
+        const mw = Math.min(542, sideW([w, h]));
+        return [mw, mw * h / w];
+      });
+      const width = Math.max(fits[0][0], fits[1][0]), height = Math.max(fits[0][1], fits[1][1]);
+      $("frame-wrap").style.setProperty("--w", Math.round(width) + "px");
+      frame.style.setProperty("--shape", width.toFixed(2) + " / " + height.toFixed(2));
     }
-    // The frame holds both images: each one fits in a box of 900 x 640 px
-    const fits = [work.source_size, work.painting_size].map(([w, h]) => {
-      const scale = Math.min(900 / w, 640 / h);
-      return [w * scale, h * scale];
-    });
-    const width = Math.max(fits[0][0], fits[1][0]), height = Math.max(fits[0][1], fits[1][1]);
-    frame.style.setProperty("--w", Math.round(width) + "px");
-    frame.style.setProperty("--shape", width.toFixed(2) + " / " + height.toFixed(2));
 
     $("diptych").classList.toggle("wide", !work.aligned);
-    $("cap-detail").hidden = !work.aligned;
-    $("wide-note").hidden = work.aligned;
     for (const button of $("modes").querySelectorAll("button")) button.hidden = !canShow(work, button.dataset.mode);
     setCut(50);
     morph.t = 0;
@@ -436,8 +426,7 @@
     mode = name;
     stage.dataset.mode = name;
     press($("modes"), (b) => b.dataset.mode === name);
-    $("mode-controls").hidden = name === "side";
-    for (const bar of document.querySelectorAll(".controls")) bar.hidden = bar.dataset.for !== name;
+    for (const bar of document.querySelectorAll(".frame-bar")) bar.hidden = bar.dataset.for !== name;
     if (name === "blink") {
       showSide("comic");
       if (chosen && !calm.matches) playBlink();
@@ -483,8 +472,6 @@
     const cut = Math.min(100, Math.max(0, percent));
     frame.style.setProperty("--cut", cut + "%");
     $("wipe-range").value = cut;
-    $("tag-left").style.opacity = cut < 16 ? 0 : 1;
-    $("tag-right").style.opacity = cut > 84 ? 0 : 1;
   }
   $("wipe-range").addEventListener("input", (ev) => setCut(Number(ev.target.value)));
   let dragging = false;
@@ -504,10 +491,10 @@
   }
 
   // ----- Blink -----
-  const blink = { playing: false, ms: 700, timer: 0 };
+  const blink = { playing: false, ms: 1200, timer: 0 };
   function showSide(side) {
     frame.dataset.show = side;
-    $("blink-badge").textContent = side === "comic" ? "Original Comic" : "Roy Lichtenstein";
+    $("blink-status").textContent = side === "comic" ? "Original comic" : "Roy Lichtenstein";
   }
   const flip = () => showSide(frame.dataset.show === "comic" ? "painting" : "comic");
   function playBlink() {
@@ -515,28 +502,20 @@
     blink.playing = true;
     blink.timer = setInterval(flip, blink.ms);
     $("blink-play").textContent = "Pause";
-    $("blink-badge").setAttribute("aria-live", "off");
+    $("blink-status").setAttribute("aria-live", "off");
   }
   function pauseBlink() {
     clearInterval(blink.timer);
     blink.playing = false;
     $("blink-play").textContent = "Play";
-    $("blink-badge").setAttribute("aria-live", "polite");
+    $("blink-status").setAttribute("aria-live", "polite");
   }
   function flipByHand() {
     pauseBlink();
     flip();
   }
   $("blink-play").addEventListener("click", () => blink.playing ? pauseBlink() : playBlink());
-  $("blink-flip").addEventListener("click", flipByHand);
   frame.addEventListener("click", () => { if (mode === "blink") flipByHand(); });
-  $("cadence").addEventListener("click", (ev) => {
-    const button = ev.target.closest("button");
-    if (!button) return;
-    blink.ms = Number(button.dataset.ms);
-    press($("cadence"), (b) => b === button);
-    if (blink.playing) playBlink();
-  });
 
   // ----- Morph: motion -----
   const HOLD = 800, GLIDE = 2000, LOOP = 2 * (HOLD + GLIDE);   // ms: hold, glide, hold, glide back
@@ -781,7 +760,6 @@
   function paintMorph() {
     const work = works[current], percent = Math.round(morph.t * 100);
     $("morph-range").value = percent;
-    $("morph-value").textContent = percent + "%";
     const canvas = $("morph-canvas"), scale = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
     if (!w || !h) return;

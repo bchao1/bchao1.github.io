@@ -1,0 +1,372 @@
+[
+  {
+    "id": "L01",
+    "title": "Drowning Girl",
+    "year": 1963,
+    "subject": "Romance",
+    "collection": "MoMA, New York",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Secret Hearts #83 (Nov 1962), DC Comics",
+    "dialogue_change": "Dialogue Rewritten",
+    "original_text": "I DON'T CARE IF I HAVE A CRAMP! — I'D RATHER SINK — THAN CALL MAL FOR HELP!",
+    "painting_text": "I DON'T CARE! I'D RATHER SINK — THAN CALL BRAD FOR HELP!",
+    "what_changed": "Lichtenstein crops tightly to the woman's face and hand, removing the boyfriend and the boat from the scene. The name Mal becomes Brad, and the water is redrawn as stylized waves that recall Hokusai.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L01_source.jpg",
+    "painting_image": "img/L01_painting.jpg"
+  },
+  {
+    "id": "L02",
+    "title": "Whaam!",
+    "year": 1963,
+    "subject": "War",
+    "collection": "Tate Modern, London",
+    "original_artist": "Irv Novick",
+    "source_publication": "All-American Men of War #89 (Feb 1962), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "I PRESSED THE FIRE CONTROL... AND AHEAD OF ME ROCKETS BLAZED THROUGH THE SKY... THE ENEMY HAS BECOME A FLAMING STAR! WHOOSH! WHAAM!",
+    "painting_text": "I PRESSED THE FIRE CONTROL... AND AHEAD OF ME ROCKETS BLAZED THROUGH THE SKY... WHAAM!",
+    "what_changed": "The single panel is expanded into a two-part diptych. The jet is rescaled and the explosion is stylized in primary colors. The pilot's speech balloon and the sound effect “Whoosh!” are removed.",
+    "comparison_modes": [
+      "Side by Side",
+      "Blink"
+    ],
+    "source_image": "img/L02_source.jpg",
+    "painting_image": "img/L02_painting.jpg"
+  },
+  {
+    "id": "L03",
+    "title": "In the Car",
+    "year": 1963,
+    "subject": "Romance",
+    "collection": "Scottish National Gallery of Modern Art",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Girls' Romances #78 (Sep 1961), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "I VOWED TO MYSELF I WOULD NOT MISS MY APPOINTMENT—THAT I WOULD NOT GO RIDING WITH HIM—YET BEFORE I KNEW IT...",
+    "painting_text": "",
+    "what_changed": "The narration is removed entirely. The setting is flattened into broad areas of color, with bold Ben-Day dots.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L03_source.jpg",
+    "painting_image": "img/L03_painting.jpg"
+  },
+  {
+    "id": "L04",
+    "title": "Hopeless",
+    "year": 1963,
+    "subject": "Romance",
+    "collection": "Kunstmuseum Basel",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Secret Hearts #83 (Nov 1962), DC Comics",
+    "dialogue_change": "Kept Nearly Verbatim",
+    "original_text": "THAT'S THE WAY—IT SHOULD HAVE BEGUN! BUT IT'S HOPELESS!",
+    "painting_text": "THAT'S THE WAY— IT SHOULD HAVE BEGUN! BUT IT'S HOPELESS!",
+    "what_changed": "The woman's hair changes from black to bright yellow, and the composition is slightly tilted and enlarged.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L04_source.jpg",
+    "painting_image": "img/L04_painting.jpg"
+  },
+  {
+    "id": "L05",
+    "title": "Look Mickey",
+    "year": 1961,
+    "subject": "Cartoon & Strip",
+    "collection": "National Gallery of Art, Washington",
+    "original_artist": "Bob Totten & Neil Boyle (after Carl Buettner)",
+    "source_publication": "Donald Duck: Lost and Found (1960), Little Golden Book",
+    "dialogue_change": "Text Added",
+    "original_text": "",
+    "painting_text": "LOOK MICKEY, I'VE HOOKED A BIG ONE!!",
+    "what_changed": "A speech balloon is added where the storybook illustration had none. The background scenery is stripped away, leaving flat primary colors.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L05_source.jpg",
+    "painting_image": "img/L05_painting.jpg"
+  },
+  {
+    "id": "L06",
+    "title": "Crying Girl",
+    "year": 1964,
+    "subject": "Romance",
+    "collection": "Milwaukee Art Museum (porcelain enamel on steel)",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Secret Hearts #88 (Jun 1963), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "THE NIGHT SEEMED FILLED WITH A THOUSAND EMPTY ETERNITIES... I... I CAN'T STAND IT... I... I'LL APOLOGIZE TOMORROW...",
+    "painting_text": "",
+    "what_changed": "The narration and the thought balloon are both removed. The image is cropped closely around the face and the hand wiping away a tear, set against a flat, dark blue ground.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L06_source.jpg",
+    "painting_image": "img/L06_painting.jpg"
+  },
+  {
+    "id": "L07",
+    "title": "Ohhh...Alright...",
+    "year": 1964,
+    "subject": "Romance",
+    "collection": "Private collection",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Secret Hearts #88 (Jun 1963), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "I'M SORRY, NANCY, BUT I'LL HAVE TO BREAK OUR DATE! I HAVE AN IMPORTANT BUSINESS APPOINTMENT. SEE YOU TOMORROW NIGHT! OHHH... ALRIGHT...",
+    "painting_text": "OHHH... ALRIGHT...",
+    "what_changed": "The woman's blonde hair becomes vivid red. The caller's speech balloon is removed, and the image is cropped closely to her face.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L07_source.jpg",
+    "painting_image": "img/L07_painting.jpg"
+  },
+  {
+    "id": "L08",
+    "title": "Sleeping Girl",
+    "year": 1964,
+    "subject": "Romance",
+    "collection": "Private collection",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Girls' Romances #105 (Dec 1964), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "AND—AND I JUST GO TO PIECES!",
+    "painting_text": "",
+    "what_changed": "The thought balloon is removed. The face is enlarged to fill the entire square canvas, with intensified yellow hair and red lips.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L08_source.jpg",
+    "painting_image": "img/L08_painting.jpg"
+  },
+  {
+    "id": "L09",
+    "title": "Blam",
+    "year": 1962,
+    "subject": "War",
+    "collection": "Yale University Art Gallery",
+    "original_artist": "Russ Heath",
+    "source_publication": "All-American Men of War #89 (Feb 1962), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "I TRIPPED THE BOMB RELEASE—AND IT FELL LIKE A TON OF T.N.T. ON... THAT'S NO. 3 MAKING ME AN ACE WITH THE FOUR HALVES I ALREADY HAVE! BLAM",
+    "painting_text": "BLAM",
+    "what_changed": "The tall, narrow panel becomes a horizontal canvas, and the aircraft is turned to a new angle. The narration and the speech balloon are removed, leaving only the sound effect.",
+    "comparison_modes": [
+      "Side by Side",
+      "Blink"
+    ],
+    "source_image": "img/L09_source.jpg",
+    "painting_image": "img/L09_painting.jpg"
+  },
+  {
+    "id": "L10",
+    "title": "Takka Takka",
+    "year": 1962,
+    "subject": "War",
+    "collection": "Museum Ludwig, Cologne",
+    "original_artist": "Bill Molno & Vince Alascia",
+    "source_publication": "Battlefield Action #40 (Feb 1962), Charlton Comics",
+    "dialogue_change": "Minor Text Edit",
+    "original_text": "ON GUADALCANAL, THE EXHAUSTED MARINES, SLEEPLESS FOR FIVE AND SIX DAYS AT A TIME, ALWAYS HUNGRY FOR DECENT CHOW, SUFFERING FROM TROPICAL FUNGUS INFECTIONS, KEPT ON FIGHTING! TAKKA TAKKA",
+    "painting_text": "THE EXHAUSTED SOLDIERS, SLEEPLESS FOR FIVE AND SIX DAYS AT A TIME, ALWAYS HUNGRY FOR DECENT CHOW, SUFFERING FROM THE TROPICAL FUNGUS INFECTIONS, KEPT FIGHTING! TAKKA TAKKA",
+    "what_changed": "The opening words “On Guadalcanal” are removed, and “marines” becomes “soldiers.” The background is flattened into bold passages of red and yellow.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L10_source.jpg",
+    "painting_image": "img/L10_painting.jpg"
+  },
+  {
+    "id": "L11",
+    "title": "I Can See the Whole Room...and There's Nobody in It!",
+    "year": 1961,
+    "subject": "Cartoon & Strip",
+    "collection": "Private collection",
+    "original_artist": "William Overgard",
+    "source_publication": "Steve Roper comic strip (Aug 6, 1961)",
+    "dialogue_change": "Minor Text Edit",
+    "original_text": "TROOPER!... I CAN SEE THE WHOLE ROOM!... AND THERE'S NOBODY IN IT!",
+    "painting_text": "I CAN SEE THE WHOLE ROOM!... AND THERE'S NOBODY IN IT!",
+    "what_changed": "The black-and-white newspaper panel is translated into color. The opening word “Trooper!” and the signature are removed.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L11_source.jpg",
+    "painting_image": "img/L11_painting.jpg"
+  },
+  {
+    "id": "L12",
+    "title": "As I Opened Fire",
+    "year": 1964,
+    "subject": "War",
+    "collection": "Stedelijk Museum, Amsterdam",
+    "original_artist": "Jerry Grandenetti",
+    "source_publication": "All-American Men of War #90 (Apr 1962), DC Comics",
+    "dialogue_change": "Kept Nearly Verbatim",
+    "original_text": "AS I OPENED FIRE, I KNEW WHY TEX HADN'T BUZZED ME... IF HE HAD... THE ENEMY WOULD HAVE BEEN WARNED... THAT MY SHIP WAS BELOW THEM... BRAT! BRATATAT!",
+    "painting_text": "AS I OPENED FIRE, I KNEW WHY TEX HADN'T BUZZED ME... IF HE HAD... THE ENEMY WOULD HAVE BEEN WARNED... THAT MY SHIP WAS BELOW THEM... BRAT! BRATATAT!",
+    "what_changed": "Three consecutive narrow panels are enlarged into a monumental triptych in flat primary colors. The captions carry over almost word for word.",
+    "comparison_modes": [
+      "Side by Side",
+      "Blink"
+    ],
+    "source_image": "img/L12_source.jpg",
+    "painting_image": "img/L12_painting.jpg"
+  },
+  {
+    "id": "L13",
+    "title": "Torpedo...Los!",
+    "year": 1963,
+    "subject": "War",
+    "collection": "Private collection",
+    "original_artist": "Jack Abel",
+    "source_publication": "Our Fighting Forces #71 (Oct 1962), DC Comics",
+    "dialogue_change": "Dialogue Rewritten",
+    "original_text": "PERHAPS IT IS ANOTHER SHIP, HERR KAPITAN? WITH THE SAME NUMBER? WITH THE SAME TORPEDO HOLE IN ITS HULL, FOOL?...",
+    "painting_text": "TORPEDO... LOS!",
+    "what_changed": "The long dialogue is replaced by two German words, “Torpedo... Los!” The composition is cropped tightly on the U-boat captain.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L13_source.jpg",
+    "painting_image": "img/L13_painting.jpg"
+  },
+  {
+    "id": "L14",
+    "title": "Crak!",
+    "year": 1963,
+    "subject": "War",
+    "collection": "Print edition (offset lithograph)",
+    "original_artist": "Russ Heath",
+    "source_publication": "Star Spangled War Stories #102 (May 1962), DC Comics",
+    "dialogue_change": "Dialogue Rewritten",
+    "original_text": "AND THEN... KRAK! CRAK! NOW, MES PETITS! FIRE!",
+    "painting_text": "CRAK! NOW, MES PETITS... POUR LA FRANCE!",
+    "what_changed": "The scene is cropped to a horizontal frame. “Fire!” becomes “Pour la France!”, and the lettering of “Crak!” is enlarged.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L14_source.jpg",
+    "painting_image": "img/L14_painting.jpg"
+  },
+  {
+    "id": "L15",
+    "title": "I Know...Brad",
+    "year": 1963,
+    "subject": "Romance",
+    "collection": "Ludwig Forum für Internationale Kunst, Aachen",
+    "original_artist": "Tony Abruzzo",
+    "source_publication": "Girls' Romances #81 (Jan 1962), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "I KNOW HOW YOU MUST FEEL, BRAD... I PROMISE I'VE BEEN IN LOVE WITH YOU AS LONG AS I CAN REMEMBER!",
+    "painting_text": "I KNOW HOW YOU MUST FEEL, BRAD...",
+    "what_changed": "The dress changes from orange to blue. The second half of the dialogue is removed, and the background is simplified.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L15_source.jpg",
+    "painting_image": "img/L15_painting.jpg"
+  },
+  {
+    "id": "L16",
+    "title": "Brattata",
+    "year": 1962,
+    "subject": "War",
+    "collection": "Tehran Museum of Contemporary Art",
+    "original_artist": "Russ Heath",
+    "source_publication": "All-American Men of War #89 (Feb 1962), DC Comics",
+    "dialogue_change": "Minor Text Edit",
+    "original_text": "THAT WAS THEIR MISTAKE—BECAUSE IT GAVE ME MORE TARGETS THAN I COULD SHOOT AT... NO. 2! ONE MORE TO MAKE ACE! BRATTATA",
+    "painting_text": "THAT WAS THEIR MISTAKE—BECAUSE IT GAVE ME MORE TARGETS THAN I COULD SHOOT AT... NO. 4! ONE MORE TO MAKE ACE! BRATTATA",
+    "what_changed": "“No. 2!” becomes “No. 4!” The muted, earthy palette gives way to crisp white, black, blue, and red.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L16_source.jpg",
+    "painting_image": "img/L16_painting.jpg"
+  },
+  {
+    "id": "L17",
+    "title": "Bratatat!",
+    "year": 1963,
+    "subject": "War",
+    "collection": "Private collection",
+    "original_artist": "Russ Heath",
+    "source_publication": "All-American Men of War #90 (Apr 1962), DC Comics",
+    "dialogue_change": "Kept Nearly Verbatim",
+    "original_text": "AS I STARTED CLIPPING A MIG'S TAIL... THIS HOT-SHOT JET OUTFIT I'M IN WILL TREAT ME LIKE A VET PILOT WHEN I RETURN FROM MY NO. 1 WINGDING WITH A REPORT OF—TARGET DESTROYED! BRATATAT!",
+    "painting_text": "AS I STARTED CLIPPING A MIG'S TAIL... THIS HOT-SHOT JET OUTFIT I'M IN WILL TREAT ME LIKE A VET PILOT WHEN I RETURN FROM MY NO. 1 WINGDING WITH A REPORT OF—TARGET DESTROYED! BRATATAT!",
+    "what_changed": "The text and framing remain nearly verbatim. The colors are brightened to crisp primaries, and the skin is rendered in Ben-Day dots.",
+    "comparison_modes": [
+      "Side by Side",
+      "Wipe",
+      "Blink",
+      "Morph"
+    ],
+    "source_image": "img/L17_source.jpg",
+    "painting_image": "img/L17_painting.jpg"
+  },
+  {
+    "id": "L18",
+    "title": "Grrrrrrrrrrr!!",
+    "year": 1965,
+    "subject": "War",
+    "collection": "Solomon R. Guggenheim Museum",
+    "original_artist": "Jack Abel / Russ Heath",
+    "source_publication": "Our Fighting Forces #66 (Feb 1962), DC Comics",
+    "dialogue_change": "Text Removed",
+    "original_text": "THE ENEMY ACTED LIKE THEY DIDN'T KNOW WE WAS WITHIN A MILLION MILES OF 'EM—BUT POOCH \"KNEW\" DIFFERENT... WHAT'S UP, POOCH? GRRRR!",
+    "painting_text": "GRRRRRRRRRRR!!",
+    "what_changed": "The growling dog, seen only in part at the right edge of a wide panel with two soldiers, becomes the sole subject of the canvas. The narration and the soldier's speech balloon are removed.",
+    "comparison_modes": [
+      "Side by Side",
+      "Blink"
+    ],
+    "source_image": "img/L18_source.jpg",
+    "painting_image": "img/L18_painting.jpg"
+  }
+]

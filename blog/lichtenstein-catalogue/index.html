@@ -9,64 +9,68 @@
 <style>
   :root {
     color-scheme: light;
-    --paper: #FAF8F4; --card: #FFFFFF; --ink: #161513; --line: #E4DFD6; --stone: #645E55; --accent: #1F4E5F;
-    --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --bg: #FFFFFF; --surface: #F5F5F4; --ink: #111111; --muted: #5F5F5F; --rule: #E4E4E4;
+    --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Inter', Arial, sans-serif;
+    /* Type sizes. The phone sizes are in the media query below. */
+    --text: 16px; --text-line: 1.6;      /* reading text */
+    --detail: 14.5px;                    /* byline, provenance, buttons */
+    --caption: 13px; --caption-line: 1.45;
+    --quote: 13.5px;                     /* comic lettering is all capitals, so it looks larger than its size */
   }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: var(--detail)/1.45 var(--sans); }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
   h1, h2, h3, p, dl, dd, figure, blockquote { margin: 0; }
-  a { color: var(--accent); text-underline-offset: 3px; }
+  a { color: var(--ink); text-underline-offset: 3px; }
   img { display: block; }
-  button, select, input { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
+  button, select, input { border-radius: 0; font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* Header */
-  .masthead { padding-top: 72px; padding-bottom: 48px; }
-  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: var(--accent); }
-  h1 { margin: 14px 0 18px; font: 400 clamp(32px, 5vw, 50px)/1.12 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
-  .masthead .intro { max-width: 68ch; font-size: 16px; color: var(--stone); }
+  .masthead { padding-top: 44px; padding-bottom: 28px; }
+  h1 { margin-bottom: 10px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .masthead .intro, .changed p { max-width: 68ch; font-size: var(--text); line-height: var(--text-line); }
 
   /* Buttons */
-  .btn { min-height: 34px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 2px; background: var(--card); cursor: pointer; }
-  .btn:hover { border-color: var(--stone); }
-  .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px 24px; }
-  .tabs button { padding: 7px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--stone); cursor: pointer; }
+  .btn { min-height: 32px; padding: 4px 12px; border: 1px solid var(--rule); background: none; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px 22px; }
+  .tabs button { padding: 4px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
-  .tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  .tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  input[type="range"] { accent-color: var(--ink); cursor: pointer; }
 
   /* Comparison viewer */
-  .viewer { background: var(--card); border: 1px solid var(--line); scroll-margin-top: 16px; }
-  .stage-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 32px; padding: 28px 32px 22px; }
-  .stage-head h2 { font: 400 29px/1.22 var(--serif); outline: none; }
-  .stage-head .byline { margin-top: 6px; color: var(--stone); }
-  .stage-head .byline b { font-weight: 600; color: var(--ink); }
-  .stage-nav { display: flex; flex: none; align-items: center; gap: 12px; }
-  .counter { min-width: 62px; text-align: center; font-size: 13px; color: var(--stone); font-variant-numeric: tabular-nums; }
-  .mode-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px;
-    min-height: 55px; padding: 6px 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
+  .viewer { border-top: 1px solid var(--rule); scroll-margin-top: 0; }
+  .stage-head { padding: 24px 0 0; }
+  .stage-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 32px; }
+  .stage-head h2 { font-size: 24px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; outline: none; }
+  .stage-nav { display: flex; flex: none; align-items: center; gap: 18px; }
+  .stage-nav .btn { padding: 4px 0; border: 0; }
+  .stage-nav .btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .counter { min-width: 56px; text-align: center; font-size: var(--caption); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 28px; margin-top: 6px; }
+  .stage-meta .byline { color: var(--muted); }
+  .stage-meta .byline b { font-weight: 500; color: var(--ink); }
+  .stage-meta .tabs { flex: none; margin-left: auto; }
+  .mode-controls { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--caption); }
   .controls input[type="range"] { width: 170px; }
-  .controls output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--stone); }
-  .controls .play { min-width: 72px; }
-  .controls .end { color: var(--stone); }
-  .cadence { display: inline-flex; gap: 14px; margin-left: 6px; }
-  .cadence button { padding: 4px 0; }
-  .note { padding: 14px 32px 0; font: italic 15px/1.5 var(--serif); color: var(--stone); }
-  .stage { padding: 32px; }
+  .controls output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .controls .play { min-width: 66px; }
+  .controls .end { color: var(--muted); }
+  .cadence { gap: 14px; margin-left: 6px; }
+  .cadence button { padding: 4px 0 3px; }
+  .note { padding-top: 10px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
+  .stage { padding: 22px 0 26px; }
 
   .diptych { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0 32px; }
-  .diptych figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-items: center; min-width: 0; }
-  .diptych img { align-self: center; width: min(100%, var(--w)); height: auto; }
-  figcaption { width: 100%; padding-top: 16px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--stone); }
-  figcaption .label { display: block; margin-bottom: 2px; }
-  figcaption i { font-family: var(--serif); font-size: 14.5px; color: var(--ink); }
-  figcaption small { display: block; font-size: 12px; }
+  .diptych figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-items: start; min-width: 0; }
+  .diptych img { align-self: end; width: min(100%, var(--w)); height: auto; }
+  figcaption { padding-top: 10px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
+  figcaption strong { font-weight: 500; color: var(--ink); }
 
   .frame { position: relative; width: 100%; max-width: var(--w); aspect-ratio: var(--shape); margin: 0 auto; overflow: hidden; user-select: none; -webkit-user-select: none; }
   .frame img, .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -76,101 +80,104 @@
   .stage[data-mode="morph"] .frame img { visibility: hidden; }
   .stage[data-mode="wipe"] .frame { cursor: ew-resize; touch-action: pan-y; }
   .stage[data-mode="wipe"] .frame-comic { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
-  .stage[data-mode="wipe"] .divider { display: block; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(22, 21, 19, 0.28); pointer-events: none; }
-  .divider::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; border: 1px solid rgba(22, 21, 19, 0.35); }
-  .frame .tag { position: absolute; top: 12px; padding: 3px 9px; background: rgba(255, 255, 255, 0.94); font-size: 12px; color: var(--ink); pointer-events: none; }
+  .stage[data-mode="wipe"] .divider { display: block; position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.3); pointer-events: none; }
+  .divider::after { content: ""; position: absolute; top: 50%; left: 50%; width: 10px; height: 36px; margin: -18px 0 0 -5px; background: #fff; border: 1px solid rgba(17, 17, 17, 0.45); }
+  .frame .tag { position: absolute; top: 0; padding: 4px 9px; background: var(--bg); font-size: 12px; color: var(--ink); pointer-events: none; }
   .stage[data-mode="wipe"] .tag-left, .stage[data-mode="wipe"] .tag-right, .stage[data-mode="blink"] .tag-blink { display: block; }
-  .tag-left { left: 12px; }
-  .tag-right { right: 12px; }
-  .tag-blink { left: 12px; }
+  .tag-left, .tag-blink { left: 0; }
+  .tag-right { right: 0; }
   .stage[data-mode="blink"] .frame { cursor: pointer; }
   .stage[data-mode="blink"] .frame[data-show="comic"] .frame-painting,
   .stage[data-mode="blink"] .frame[data-show="painting"] .frame-comic { visibility: hidden; }
 
   /* Archival record */
-  .record { padding: 0 32px 36px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; }
-  .record > * { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--line); }
-  .record > :first-child { margin-top: 0; }
-  .provenance h3 { margin-bottom: 10px; }
-  .provenance .lead { font: 400 21px/1.35 var(--serif); }
-  .provenance dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 18px; margin-top: 10px; }
-  .provenance dt { color: var(--stone); }
-  .changed p { max-width: 72ch; margin-top: 8px; font: 18px/1.6 var(--serif); }
-  .text-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 14px; }
-  .change-tag { padding: 2px 10px; border: 1px solid var(--line); font-size: 12.5px; color: var(--accent); }
-  .quotes { gap: 20px; }
-  .quote { padding: 18px 22px 20px; background: var(--paper); border: 1px solid var(--line); }
-  .quote blockquote { margin-top: 8px; font: 16.5px/1.6 var(--serif); overflow-wrap: break-word; }
-  .quote blockquote.none { font-style: italic; color: var(--stone); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
+  .record { padding-bottom: 8px; }
+  .record h3 { font-size: var(--caption); font-weight: 500; line-height: var(--caption-line); color: var(--muted); }
+  .changed .meta { margin-top: 8px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
+  .dialogue { margin-top: 26px; }
+  .text-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 10px; }
+  .change-tag { font-size: var(--caption); color: var(--muted); }
+  .quote { padding-left: 14px; border-left: 2px solid var(--rule); }
+  .quote-from { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .quote blockquote { margin-top: 4px; font-size: var(--quote); line-height: 1.55; letter-spacing: 0.01em; overflow-wrap: break-word; }
+  .quote blockquote.none { font-style: italic; color: var(--muted); }
 
   /* Indexed catalogue */
-  .catalogue { padding-top: 76px; }
-  .cat-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 32px; }
-  .cat-head h2 { font: 400 32px/1.2 var(--serif); }
-  .cat-head p { margin-top: 4px; color: var(--stone); }
-  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 22px 0 28px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; }
-  .filters input[type="search"], .filters select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--card); }
-  .filters input[type="search"] { flex: 1 1 250px; min-width: 0; }
-  .filters input::placeholder { color: var(--stone); opacity: 1; }
+  .catalogue { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--ink); }
+  .cat-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; }
+  .cat-head h2 { font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+  .cat-head p { margin-top: 2px; font-size: var(--caption); color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 16px 0 28px; font-size: var(--caption); }
+  .filters input[type="search"], .filters select { height: 34px; padding: 0; border: 0; border-bottom: 1px solid var(--muted); background: var(--bg); }
+  .filters input[type="search"] { flex: 1 1 250px; min-width: 0; -webkit-appearance: none; appearance: none; }
+  .filters input::placeholder { color: var(--muted); opacity: 1; }
   .filters select { max-width: 178px; cursor: pointer; }
-  .pills { display: flex; flex-wrap: wrap; gap: 4px; }
-  .pills button { height: 34px; padding: 0 11px; border: 1px solid transparent; border-radius: 17px; background: none; color: var(--stone); cursor: pointer; }
-  .pills button:hover { color: var(--ink); }
-  .pills button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-  .reset { padding: 4px; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .empty { padding: 48px 0; text-align: center; font: italic 18px/1.5 var(--serif); color: var(--stone); }
+  .reset { padding: 4px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .empty { padding: 40px 0; font-size: var(--text); line-height: var(--text-line); color: var(--muted); }
 
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
-  .card { display: block; padding: 14px 14px 18px; border: 1px solid var(--line); background: var(--card); color: inherit; text-decoration: none; }
-  .card:hover { border-color: var(--stone); }
-  .card[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
-  .thumbs img { width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: contain; background: var(--paper); }
-  .thumbs span { display: block; padding-top: 5px; text-align: center; font-size: 11px; color: var(--stone); }
-  .card h3 { font: 400 19px/1.3 var(--serif); overflow-wrap: break-word; }
-  .card p { margin-top: 5px; font-size: 13px; line-height: 1.5; color: var(--stone); }
-  .card p b { display: block; font-weight: 500; color: var(--ink); }
+  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
+  .card { display: block; color: inherit; text-decoration: none; }
+  .card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; padding: 10px; border-top: 2px solid transparent; background: var(--surface); }
+  .card[aria-current="true"] .thumbs { border-top-color: var(--ink); }
+  .thumbs img { width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: contain; }
+  .card h3 { font-size: 15.5px; font-weight: 500; line-height: 1.35; overflow-wrap: break-word; }
+  .card p { margin-top: 3px; font-size: 13px; line-height: var(--caption-line); color: var(--muted); }
+  .card p b { display: block; font-weight: 400; color: var(--ink); }
 
-  .table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--card); }
-  table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
-  th, td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-  tbody tr:last-child td { border-bottom: 0; }
+  .table-box { overflow-x: auto; border-top: 1px solid var(--rule); }
+  table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: var(--caption); line-height: var(--caption-line); }
+  th, td { padding: 11px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
   th { padding: 0; white-space: nowrap; }
-  th button { width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; font-size: 12px; font-weight: 600; color: var(--stone); cursor: pointer; }
+  th button { width: 100%; padding: 11px 12px; border: 0; background: none; text-align: left; font-weight: 500; color: var(--muted); cursor: pointer; }
   th button:hover { color: var(--ink); }
   th button::after { content: "↑"; margin-left: 6px; visibility: hidden; }
   th[aria-sort="ascending"] button::after { visibility: visible; }
   th[aria-sort="descending"] button::after { content: "↓"; visibility: visible; }
   tbody tr { cursor: pointer; }
-  tbody tr:hover { background: var(--paper); }
-  tbody tr[aria-current="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-  td a { font: italic 16px/1.35 var(--serif); color: var(--ink); text-decoration: none; }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr[aria-current="true"] td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
+  td a { font-style: italic; text-decoration: none; }
   td a:hover { text-decoration: underline; }
 
-  footer { margin-top: 84px; border-top: 1px solid var(--line); }
-  footer .wrap { padding-top: 34px; padding-bottom: 60px; font-size: 13px; color: var(--stone); }
+  footer { margin-top: 72px; border-top: 1px solid var(--rule); }
+  footer .wrap { padding-top: 28px; padding-bottom: 52px; font-size: var(--caption); line-height: var(--caption-line); color: var(--muted); }
   footer p { max-width: 82ch; margin-bottom: 10px; }
 
   @media (max-width: 1000px) {
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
+    :root { --text: 15px; --text-line: 1.55; --detail: 14px; --caption: 12px; --caption-line: 1.4; --quote: 13px; }
     .wrap { padding: 0 18px; }
-    .masthead { padding-top: 44px; padding-bottom: 32px; }
-    .stage-head { flex-direction: column; padding: 22px 18px 18px; }
-    .stage-head h2 { font-size: 25px; }
-    .mode-bar { padding: 6px 18px; }
-    .note { padding: 14px 18px 0; }
-    .stage { padding: 20px 18px; }
+    .masthead { padding-top: 28px; padding-bottom: 20px; }
+    h1 { margin-bottom: 8px; font-size: 24px; line-height: 1.18; }
+    .stage-head { padding: 18px 0 0; }
+    .stage-top { flex-direction: column; gap: 4px; }
+    .stage-head h2 { font-size: 21px; line-height: 1.22; }
+    .stage-nav { align-self: stretch; justify-content: space-between; }
+    .stage-nav .btn { min-height: 36px; }
+    .stage-meta { gap: 8px 16px; margin-top: 4px; }
+    .stage-meta .tabs { margin-left: 0; }
+    .mode-controls { justify-content: flex-start; }
+    .controls input[type="range"] { flex: 1 1 120px; width: auto; }
+    .stage { padding: 16px 0 22px; }
     .diptych { gap: 0 12px; }
     .diptych.wide { grid-template-columns: 1fr; grid-template-rows: none; }
-    .diptych.wide figure { display: block; grid-row: auto; margin-bottom: 26px; }
-    .diptych.wide img { margin: 0 auto; }
-    .record { padding: 0 18px 26px; }
-    .pair { grid-template-columns: 1fr; }
-    .catalogue { padding-top: 52px; }
+    .diptych.wide figure { display: block; grid-row: auto; }
+    .diptych.wide figure + figure { margin-top: 22px; }
+    figcaption { padding-top: 8px; }
+    .pair { grid-template-columns: 1fr; gap: 16px; }
+    .dialogue { margin-top: 20px; }
+    .quote-from { font-size: 12px; }
+    .catalogue { margin-top: 28px; padding-top: 22px; }
+    .cat-head h2 { font-size: 19px; }
     .filters select { flex: 1 1 140px; max-width: none; }
+    .gallery { gap: 32px 20px; }
+    .card h3 { font-size: 15px; }
+    .card p { font-size: 12.5px; }
+    footer { margin-top: 52px; }
   }
   @media (max-width: 560px) {
     .gallery { grid-template-columns: 1fr; }
@@ -180,9 +187,8 @@
 <body>
 
 <header class="wrap masthead">
-  <p class="eyebrow">PROTOTYPE DIGITAL CATALOGUE RAISONNÉ</p>
   <h1>Roy Lichtenstein &amp; His Comic Book Sources</h1>
-  <p class="intro">This prototype archive presents 18 publicly documented works, organized by painting, original comic book artist, source issue, and visual and textual changes. It is structured as a clean, searchable foundation for future art-historical research and institutional preservation.</p>
+  <p class="intro">Eighteen publicly documented paintings by Roy Lichtenstein paired with their original comic book panels, artists, and source issues.</p>
 </header>
 
 <main class="wrap">
@@ -190,43 +196,44 @@
 
   <section class="viewer" id="viewer" aria-labelledby="work-heading">
     <div class="stage-head">
-      <div>
+      <div class="stage-top">
         <h2 id="work-heading" tabindex="-1"><i id="work-title"></i> <span id="work-year"></span></h2>
-        <p class="byline"><b id="work-artist"></b><br /><span id="work-source"></span></p>
-      </div>
-      <div class="stage-nav">
-        <button type="button" class="btn" id="prev">← Previous</button>
-        <span class="counter" id="counter" aria-live="polite"></span>
-        <button type="button" class="btn" id="next">Next →</button>
-      </div>
-    </div>
-
-    <div class="mode-bar">
-      <div class="tabs" id="modes" role="group" aria-label="Comparison mode">
-        <button type="button" data-mode="side" aria-pressed="true">Side by Side</button>
-        <button type="button" data-mode="wipe" aria-pressed="false">Wipe</button>
-        <button type="button" data-mode="blink" aria-pressed="false">Blink</button>
-        <button type="button" data-mode="morph" aria-pressed="false">Morph</button>
-      </div>
-      <div class="controls" data-for="wipe" hidden>
-        <label class="end" for="wipe-range">Divider</label>
-        <input type="range" id="wipe-range" min="0" max="100" step="1" value="50" />
-      </div>
-      <div class="controls" data-for="blink" hidden>
-        <button type="button" class="btn play" id="blink-play">Play</button>
-        <button type="button" class="btn" id="blink-flip">Flip</button>
-        <div class="tabs cadence" id="cadence" role="group" aria-label="Blink speed">
-          <button type="button" data-ms="1200" aria-pressed="false">Slow</button>
-          <button type="button" data-ms="700" aria-pressed="true">Medium</button>
-          <button type="button" data-ms="400" aria-pressed="false">Fast</button>
+        <div class="stage-nav">
+          <button type="button" class="btn" id="prev">← Previous</button>
+          <span class="counter" id="counter" aria-live="polite"></span>
+          <button type="button" class="btn" id="next">Next →</button>
         </div>
       </div>
-      <div class="controls" data-for="morph" hidden>
-        <button type="button" class="btn play" id="morph-play">Play</button>
-        <span class="end">Original Comic</span>
-        <input type="range" id="morph-range" min="0" max="100" step="1" value="0" aria-label="Transition from the original comic to Lichtenstein's work" />
-        <span class="end">Lichtenstein</span>
-        <output id="morph-value" for="morph-range" aria-live="off">0%</output>
+      <div class="stage-meta">
+        <p class="byline">After <b id="work-artist"></b>, <span id="work-source"></span></p>
+        <div class="tabs" id="modes" role="group" aria-label="Comparison mode">
+          <button type="button" data-mode="side" aria-pressed="true">Side by Side</button>
+          <button type="button" data-mode="wipe" aria-pressed="false">Wipe</button>
+          <button type="button" data-mode="blink" aria-pressed="false">Blink</button>
+          <button type="button" data-mode="morph" aria-pressed="false">Morph</button>
+        </div>
+      </div>
+      <div class="mode-controls" id="mode-controls" hidden>
+        <div class="controls" data-for="wipe" hidden>
+          <label class="end" for="wipe-range">Divider</label>
+          <input type="range" id="wipe-range" min="0" max="100" step="1" value="50" />
+        </div>
+        <div class="controls" data-for="blink" hidden>
+          <button type="button" class="btn play" id="blink-play">Play</button>
+          <button type="button" class="btn" id="blink-flip">Flip</button>
+          <div class="tabs cadence" id="cadence" role="group" aria-label="Blink speed">
+            <button type="button" data-ms="1200" aria-pressed="false">Slow</button>
+            <button type="button" data-ms="700" aria-pressed="true">Medium</button>
+            <button type="button" data-ms="400" aria-pressed="false">Fast</button>
+          </div>
+        </div>
+        <div class="controls" data-for="morph" hidden>
+          <button type="button" class="btn play" id="morph-play">Play</button>
+          <span class="end">Original Comic</span>
+          <input type="range" id="morph-range" min="0" max="100" step="1" value="0" aria-label="Transition from the original comic to Lichtenstein's work" />
+          <span class="end">Lichtenstein</span>
+          <output id="morph-value" for="morph-range" aria-live="off">0%</output>
+        </div>
       </div>
     </div>
 
@@ -236,11 +243,11 @@
       <div class="diptych" id="diptych">
         <figure>
           <img id="side-comic" alt="" />
-          <figcaption><span class="label">Original Comic Panel</span><span id="cap-artist"></span><br /><span id="cap-source"></span><small id="cap-detail">Detail of the panel, framed to match the canvas</small></figcaption>
+          <figcaption><strong>Original comic</strong><span id="cap-detail"> · Detail framed to match canvas</span></figcaption>
         </figure>
         <figure>
           <img id="side-painting" alt="" />
-          <figcaption><span class="label">Roy Lichtenstein</span><i id="cap-title"></i>, <span id="cap-year"></span><br /><span id="cap-collection"></span></figcaption>
+          <figcaption><strong>Roy Lichtenstein</strong></figcaption>
         </figure>
       </div>
       <div class="frame" id="frame" data-show="comic">
@@ -255,27 +262,15 @@
     </div>
 
     <div class="record">
-      <div class="pair provenance">
-        <div>
-          <h3 class="label">Original Comic Source</h3>
-          <p class="lead"><b id="rec-artist"></b></p>
-          <dl><dt>Source</dt><dd id="rec-source"></dd></dl>
-        </div>
-        <div>
-          <h3 class="label">Lichtenstein Work</h3>
-          <p class="lead"><i id="rec-title"></i>, <span id="rec-year"></span></p>
-          <dl><dt>Subject</dt><dd id="rec-subject"></dd><dt>Collection</dt><dd id="rec-collection"></dd></dl>
-        </div>
-      </div>
       <div class="changed">
-        <h3 class="label">What Changed</h3>
         <p id="rec-changed"></p>
+        <p class="meta"><span id="rec-collection"></span> · <span id="rec-subject"></span></p>
       </div>
-      <div>
-        <div class="text-head"><h3 class="label">Text &amp; Dialogue Comparison</h3><span class="change-tag" id="rec-change"></span></div>
-        <div class="pair quotes">
-          <div class="quote"><span class="label">Original Comic Panel</span><blockquote id="rec-original"></blockquote></div>
-          <div class="quote"><span class="label">Lichtenstein Canvas</span><blockquote id="rec-canvas"></blockquote></div>
+      <div class="dialogue">
+        <div class="text-head"><h3>Dialogue</h3><span class="change-tag" id="rec-change"></span></div>
+        <div class="pair">
+          <div class="quote"><span class="quote-from">Original comic</span><blockquote id="rec-original"></blockquote></div>
+          <div class="quote"><span class="quote-from">Lichtenstein</span><blockquote id="rec-canvas"></blockquote></div>
         </div>
       </div>
     </div>
@@ -295,12 +290,6 @@
     <div class="filters">
       <input type="search" id="search" placeholder="Search painting, comic artist, issue, collection, or text…" aria-label="Search the catalogue" autocomplete="off" />
       <select id="artist" aria-label="Original artist"><option value="">All Artists</option></select>
-      <div class="pills" id="subjects" role="group" aria-label="Subject">
-        <button type="button" data-subject="" aria-pressed="true">All</button>
-        <button type="button" data-subject="Romance" aria-pressed="false">Romance</button>
-        <button type="button" data-subject="War" aria-pressed="false">War</button>
-        <button type="button" data-subject="Cartoon &amp; Strip" aria-pressed="false">Cartoon &amp; Strip</button>
-      </div>
       <select id="change" aria-label="Text change">
         <option value="">All Text Changes</option>
         <option>Text Removed</option>
@@ -309,6 +298,12 @@
         <option>Kept Nearly Verbatim</option>
         <option>Text Added</option>
       </select>
+      <div class="tabs" id="subjects" role="group" aria-label="Subject">
+        <button type="button" data-subject="" aria-pressed="true">All</button>
+        <button type="button" data-subject="Romance" aria-pressed="false">Romance</button>
+        <button type="button" data-subject="War" aria-pressed="false">War</button>
+        <button type="button" data-subject="Cartoon &amp; Strip" aria-pressed="false">Cartoon &amp; Strip</button>
+      </div>
       <button type="button" class="reset" id="reset" hidden>Reset</button>
     </div>
     <div class="gallery" id="gallery"></div>
@@ -326,7 +321,7 @@
   <div class="wrap">
     <p>This prototype covers 18 publicly documented works. It is designed to expand into a full institutional catalogue raisonné—preserving source attributions, artist biographies, and press history—in the spirit of David Barsalou’s pioneering <em>Deconstructing Roy Lichtenstein</em> scholarship.</p>
     <p>Images are reproduced at reference size for scholarly research and commentary under fair use. Rights in the works remain with their respective artists, estates, and publishers.</p>
-    <p><a href="catalog.json">Catalogue Index (JSON)</a></p>
+    <p>Website design by <a href="https://www.kyramo.com/" target="_blank" rel="noopener noreferrer">Kyra Mo</a> · <a href="catalog.json">Catalogue Index (JSON)</a></p>
   </div>
 </footer>
 
@@ -387,13 +382,12 @@
   function show(work) {
     const fill = {
       "work-title": work.title, "work-year": "(" + work.year + ")", "work-artist": work.original_artist,
-      "cap-artist": work.original_artist, "cap-title": work.title, "cap-year": work.year, "cap-collection": work.collection,
-      "rec-artist": work.original_artist, "rec-title": work.title, "rec-year": work.year, "rec-subject": work.subject,
-      "rec-collection": work.collection, "rec-changed": work.what_changed, "rec-change": work.dialogue_change,
+      "rec-subject": work.subject, "rec-collection": work.collection,
+      "rec-changed": work.what_changed, "rec-change": work.dialogue_change,
       "counter": (current + 1) + " of " + works.length,
     };
     for (const [id, text] of Object.entries(fill)) $(id).textContent = text;
-    for (const id of ["work-source", "cap-source", "rec-source"]) $(id).replaceChildren(...publication(work.source_publication));
+    $("work-source").replaceChildren(...publication(work.source_publication));
     quote($("rec-original"), work.original_text, "No speech balloon in original illustration");
     quote($("rec-canvas"), work.painting_text, "All text removed on canvas");
 
@@ -442,6 +436,7 @@
     mode = name;
     stage.dataset.mode = name;
     press($("modes"), (b) => b.dataset.mode === name);
+    $("mode-controls").hidden = name === "side";
     for (const bar of document.querySelectorAll(".controls")) bar.hidden = bar.dataset.for !== name;
     if (name === "blink") {
       showSide("comic");
@@ -832,11 +827,11 @@
   }
 
   function makeCard(work) {
-    const thumb = (src, size, label) => el("div", {},
-      el("img", { src, alt: "", width: size[0], height: size[1], loading: "lazy", decoding: "async" }), el("span", {}, label));
+    const thumb = (src, size) =>
+      el("img", { src, alt: "", width: size[0], height: size[1], loading: "lazy", decoding: "async" });
     const card = el("a", { class: "card", href: "#" + work.id },
       el("div", { class: "thumbs" },
-        thumb(work.source_image, work.source_size, "Original"), thumb(work.painting_image, work.painting_size, "Lichtenstein")),
+        thumb(work.source_image, work.source_size), thumb(work.painting_image, work.painting_size)),
       el("h3", {}, el("i", {}, work.title), " (" + work.year + ")"),
       el("p", {}, el("b", {}, work.original_artist), ...publication(work.source_publication)));
     onOpen(card, work);
